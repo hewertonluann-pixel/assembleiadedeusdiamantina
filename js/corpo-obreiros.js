@@ -147,48 +147,76 @@ function initScrollbar(list) {
   if (!scrollbar || !track || !fill || !thumb) return;
 
   const maxScroll = () => Math.max(0, list.scrollWidth - list.clientWidth);
+  const thumbRange = () => Math.max(0, track.clientWidth - thumb.offsetWidth);
+  const scrollBehavior = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  let scrollingTimer;
+  const showScrollFeedback = () => {
+    scrollbar.classList.add('is-scrolling');
+    window.clearTimeout(scrollingTimer);
+    scrollingTimer = window.setTimeout(() => scrollbar.classList.remove('is-scrolling'), 180);
+  };
   const sync = () => {
     const max = maxScroll();
+    if (max <= 1) {
+      scrollbar.hidden = true;
+      thumb.setAttribute('aria-valuenow', '0');
+      thumb.setAttribute('aria-valuetext', '0% da lista');
+      return;
+    }
+    scrollbar.hidden = false;
     const progress = max ? Math.min(1, Math.max(0, list.scrollLeft / max)) : 0;
-    const position = progress * track.clientWidth;
+    const position = progress * thumbRange();
     thumb.style.left = `${position}px`;
-    fill.style.width = `${position}px`;
-    if (hints) hints.style.left = `${position}px`;
+    fill.style.width = `${position + thumb.offsetWidth / 2}px`;
+    if (hints) hints.style.left = `${position + thumb.offsetWidth / 2}px`;
     thumb.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-    scrollbar.hidden = max <= 1;
+    thumb.setAttribute('aria-valuetext', `${Math.round(progress * 100)}% da lista`);
   };
   const moveToClientX = (clientX, behavior = 'auto') => {
     const rect = track.getBoundingClientRect();
-    const progress = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const range = thumbRange();
+    const x = clientX - rect.left - thumb.offsetWidth / 2;
+    const progress = range ? Math.min(1, Math.max(0, x / range)) : 0;
     list.scrollTo({ left: progress * maxScroll(), behavior });
   };
-  const bindPointerControl = element => {
-    element.addEventListener('pointerdown', event => {
-      event.preventDefault();
-      element.setPointerCapture?.(event.pointerId);
-      thumb.classList.add('is-dragging');
-      moveToClientX(event.clientX, element === track ? 'smooth' : 'auto');
-      const move = moveEvent => moveToClientX(moveEvent.clientX);
-      const stop = stopEvent => {
-        element.releasePointerCapture?.(stopEvent.pointerId);
-        element.removeEventListener('pointermove', move);
-        element.removeEventListener('pointerup', stop);
-        element.removeEventListener('pointercancel', stop);
-        thumb.classList.remove('is-dragging');
-      };
-      element.addEventListener('pointermove', move);
-      element.addEventListener('pointerup', stop);
-      element.addEventListener('pointercancel', stop);
-    });
-  };
-  bindPointerControl(track);
-  bindPointerControl(thumb);
+  track.addEventListener('pointerdown', event => {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    scrollbar.classList.add('has-interacted');
+    moveToClientX(event.clientX, scrollBehavior());
+  });
+  thumb.addEventListener('pointerdown', event => {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    thumb.setPointerCapture?.(event.pointerId);
+    scrollbar.classList.add('has-interacted');
+    thumb.classList.add('is-dragging');
+    const startX = event.clientX;
+    const startProgress = maxScroll() ? list.scrollLeft / maxScroll() : 0;
+    const range = thumbRange();
+    const move = moveEvent => {
+      const progress = range ? startProgress + (moveEvent.clientX - startX) / range : 0;
+      list.scrollTo({ left: Math.min(1, Math.max(0, progress)) * maxScroll(), behavior: 'auto' });
+    };
+    const stop = stopEvent => {
+      if (thumb.hasPointerCapture?.(stopEvent.pointerId)) thumb.releasePointerCapture(stopEvent.pointerId);
+      thumb.removeEventListener('pointermove', move);
+      thumb.removeEventListener('pointerup', stop);
+      thumb.removeEventListener('pointercancel', stop);
+      thumb.classList.remove('is-dragging');
+    };
+    thumb.addEventListener('pointermove', move);
+    thumb.addEventListener('pointerup', stop);
+    thumb.addEventListener('pointercancel', stop);
+  });
   thumb.addEventListener('keydown', event => {
     const step = Math.max(80, list.clientWidth * .3);
-    if (event.key === 'ArrowRight') { list.scrollTo({ left: list.scrollLeft + step, behavior: 'smooth' }); event.preventDefault(); }
-    if (event.key === 'ArrowLeft') { list.scrollTo({ left: list.scrollLeft - step, behavior: 'smooth' }); event.preventDefault(); }
-    if (event.key === 'Home') { list.scrollTo({ left: 0, behavior: 'smooth' }); event.preventDefault(); }
-    if (event.key === 'End') { list.scrollTo({ left: maxScroll(), behavior: 'smooth' }); event.preventDefault(); }
+    const behavior = scrollBehavior();
+    if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) scrollbar.classList.add('has-interacted');
+    if (event.key === 'ArrowRight') { list.scrollTo({ left: list.scrollLeft + step, behavior }); event.preventDefault(); }
+    if (event.key === 'ArrowLeft') { list.scrollTo({ left: list.scrollLeft - step, behavior }); event.preventDefault(); }
+    if (event.key === 'Home') { list.scrollTo({ left: 0, behavior }); event.preventDefault(); }
+    if (event.key === 'End') { list.scrollTo({ left: maxScroll(), behavior }); event.preventDefault(); }
   });
   let dragging = false;
   let startX = 0;
@@ -213,6 +241,10 @@ function initScrollbar(list) {
     if (list.dataset.dragged === 'true') window.setTimeout(() => { delete list.dataset.dragged; }, 0);
   });
   list.addEventListener('scroll', sync, { passive: true });
+  list.addEventListener('scroll', () => {
+    scrollbar.classList.add('has-interacted');
+    showScrollFeedback();
+  }, { passive: true });
   window.addEventListener('resize', sync);
   sync();
 }
