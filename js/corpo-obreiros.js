@@ -1,7 +1,7 @@
 import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { db } from './firebase-client.js';
 
-const COMPONENT_URL = 'components/corpo-obreiros.html?v=2';
+const COMPONENT_URL = 'components/corpo-obreiros.html?v=3';
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -165,6 +165,8 @@ function initScrollbar(list) {
     }
     scrollbar.hidden = false;
     const progress = max ? Math.min(1, Math.max(0, list.scrollLeft / max)) : 0;
+    scrollbar.classList.toggle('is-at-start', progress <= .001);
+    scrollbar.classList.toggle('is-at-end', progress >= .999);
     const position = progress * thumbRange();
     thumb.style.left = `${position}px`;
     fill.style.width = `${position + thumb.offsetWidth / 2}px`;
