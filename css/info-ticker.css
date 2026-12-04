@@ -107,8 +107,7 @@ html { scroll-padding-top: calc(var(--site-header-height, 76px) + 10px); }
 }
 .info-ticker__close:hover { transform: scale(1.06); background: rgba(255, 255, 255, .82); }
 .info-ticker__close:focus-visible { outline: 3px solid rgba(16, 38, 87, .45); outline-offset: 2px; }
-.info-ticker:hover .info-ticker__track,
-.info-ticker:focus-within .info-ticker__track,
+.info-ticker__viewport:hover .info-ticker__track,
 .info-ticker.is-paused .info-ticker__track { animation-play-state: paused; }
 .info-ticker.is-static .info-ticker__track { width: 100%; transform: none; animation: none; }
 .info-ticker.is-static .info-ticker__sequence:nth-child(2) { display: none; }
