@@ -780,6 +780,7 @@ a{color:inherit;text-decoration:none;}
         <div class="form-group"><label class="form-label" for="ev-data-inicio">Data inicial</label><input type="date" id="ev-data-inicio" class="form-input" /><small class="form-hint">Use a data real de início.</small></div>
         <div class="form-group"><label class="form-label" for="ev-data-fim">Data final</label><input type="date" id="ev-data-fim" class="form-input" /><small class="form-hint">Deixe igual à inicial para evento de um dia.</small></div>
       </div>
+      <div class="form-group"><label class="form-label" for="ev-hora">Horário (opcional)</label><input type="time" id="ev-hora" class="form-input" step="60" /><small class="form-hint">Formato de 24 horas (HH:MM). Deixe em branco se o evento não tiver horário definido.</small></div>
       <div class="form-group"><label class="form-label" for="ev-titulo">Título do Evento *</label><input type="text" id="ev-titulo" class="form-input" required /></div>
       <div class="form-group"><label class="form-label" for="ev-congregacao"><i class="fas fa-church" style="color:var(--gold);margin-right:.35rem;"></i>Congregação</label><select id="ev-congregacao" class="form-input"><option value="">Evento geral / sem congregação específica</option></select><small class="form-hint">Selecione a unidade pelo badge para exibir “Congregação” nos cards e vincular o evento ao perfil dela.</small></div>
       <div class="form-group"><label class="form-label" for="ev-local"><i class="fas fa-location-dot" style="color:var(--gold);margin-right:.35rem;"></i>Endereço do evento</label><input type="text" id="ev-local" class="form-input" placeholder="Selecione uma congregação ou informe um local" /><label style="display:flex;align-items:center;gap:.5rem;margin-top:.55rem;color:var(--muted);font-size:.82rem;cursor:pointer;"><input type="checkbox" id="ev-local-custom" /> Personalizar endereço deste evento</label><small class="form-hint" id="ev-local-hint">Ao selecionar uma congregação, o endereço dela será usado automaticamente. Ative a personalização apenas se o evento ocorrer em outro local.</small></div>
@@ -1595,9 +1596,10 @@ function renderAgenda(){
     const address=escapeHtml(eventoEndereco(ev));
     const description=escapeHtml(ev.descricao||'');
     const date=escapeHtml(agendaDateLabel(ev));
+    const time=String(ev.hora||'').trim();
     const congregation=escapeHtml(eventoCongregacaoLabel(ev));
     const poster=ev.cartazUrl?`<div class="agenda-item-poster"><img src="${escapeHtml(ev.cartazUrl)}" alt="${escapeHtml(ev.cartazAlt||'Cartaz do evento')}" /></div>`:'<div class="agenda-item-poster" aria-hidden="true"><i class="fas fa-image"></i></div>';
-    return `<div class="agenda-item">${poster}<div class="agenda-item-date">${date}</div><div class="agenda-item-info"><strong>${title}</strong>${congregation?`<br/><span><i class="fas fa-church"></i> Congregação: ${congregation}</span>`:''}${address?`<br/><span><i class="fas fa-location-dot"></i> Endereço: ${address}</span>`:''}${description?`<br/><span>${description}</span>`:''}</div><div class="agenda-item-actions" style="display:flex;gap:0.5rem;"><button class="btn btn-ghost btn-icon" onclick="editEvento(${i})" aria-label="Editar evento"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-icon" onclick="deleteEvento(${i})" aria-label="Excluir evento"><i class="fas fa-trash"></i></button></div></div>`;
+    return `<div class="agenda-item">${poster}<div class="agenda-item-date">${date}</div><div class="agenda-item-info"><strong>${title}</strong>${time?`<br/><span><i class="fas fa-clock"></i> ${escapeHtml(time)}</span>`:''}${congregation?`<br/><span><i class="fas fa-church"></i> Congregação: ${congregation}</span>`:''}${address?`<br/><span><i class="fas fa-location-dot"></i> Endereço: ${address}</span>`:''}${description?`<br/><span>${description}</span>`:''}</div><div class="agenda-item-actions" style="display:flex;gap:0.5rem;"><button class="btn btn-ghost btn-icon" onclick="editEvento(${i})" aria-label="Editar evento"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-icon" onclick="deleteEvento(${i})" aria-label="Excluir evento"><i class="fas fa-trash"></i></button></div></div>`;
   }).join('');
 }
 function updateEventoCongregacoes(){
@@ -1646,6 +1648,7 @@ function openEventoModal(ev=null,idx=-1){
   document.getElementById('evento-idx').value=idx;
   document.getElementById('ev-data-inicio').value=ev?.dataInicio||'';
   document.getElementById('ev-data-fim').value=ev?.dataFim||'';
+  document.getElementById('ev-hora').value=ev?.hora||'';
   document.getElementById('ev-data-legado').value=ev?.data&&!ev?.dataInicio?ev.data:'';
   document.getElementById('ev-titulo').value=ev?.titulo||'';
   document.getElementById('ev-congregacao').value=ev?.congregacaoId||'';
@@ -1714,7 +1717,7 @@ document.getElementById('evento-modal-save').addEventListener('click',async()=>{
     const congregacaoBadge=congregacao.badge||'';
     const localPersonalizado=document.getElementById('ev-local-custom').checked;
     const local=localPersonalizado?document.getElementById('ev-local').value.trim():congregacaoEndereco(congregacao)||document.getElementById('ev-local').value.trim();
-    const ev={...previous,id:eventId,data:agendaLegacyDate(start,end,document.getElementById('ev-data-legado').value.trim()),dataInicio:inicio||'',dataFim:fimInformado||inicio||'',titulo,local,localPersonalizado,congregacaoId,congregacaoNome,congregacaoBadge,descricao:document.getElementById('ev-descricao').value.trim(),cartazUrl,cartazPath,cartazAlt,ativo:previous.ativo!==false};
+    const ev={...previous,id:eventId,data:agendaLegacyDate(start,end,document.getElementById('ev-data-legado').value.trim()),dataInicio:inicio||'',dataFim:fimInformado||inicio||'',hora:document.getElementById('ev-hora').value.trim(),titulo,local,localPersonalizado,congregacaoId,congregacaoNome,congregacaoBadge,descricao:document.getElementById('ev-descricao').value.trim(),cartazUrl,cartazPath,cartazAlt,ativo:previous.ativo!==false};
     if(idx>=0)agendaData[idx]=ev;else agendaData.push(ev);
     renderAgenda();
     const saved=await saveAgenda();
