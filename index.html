@@ -592,6 +592,9 @@
         const snap = await getDoc(doc(db, 'site', 'home'));
         const d = snap.data();
         homeCultosTicker = Array.isArray(d?.cultos) ? d.cultos : [];
+        tickerCustomMessages = Array.isArray(d?.avisosTarjaPersonalizados)
+          ? d.avisosTarjaPersonalizados.map(message => String(message || '').trim()).filter(Boolean).slice(0, 12)
+          : [];
         renderInfoTicker();
         if (!d) return;
         window._floatingConfig = {
@@ -636,6 +639,7 @@
     const INFO_TICKER_MAX_SCHEDULES = 8;
     let tickerAgendaEvents = [];
     let tickerCongregations = [];
+    let tickerCustomMessages = [];
     let infoTickerUserPaused = false;
     let infoTickerDismissed = false;
     function parseAgendaDate(value) {
@@ -820,8 +824,9 @@
         }
       });
       recurring.push(...tickerSedeFallbackItems(sedeHasSchedule));
-      const items = [...tickerAgendaItems(), ...recurring.sort((a, b) => a.sortAt - b.sortAt).slice(0, INFO_TICKER_MAX_SCHEDULES)]
+      const automaticItems = [...tickerAgendaItems(), ...recurring.sort((a, b) => a.sortAt - b.sortAt).slice(0, INFO_TICKER_MAX_SCHEDULES)]
         .sort((a, b) => a.sortAt - b.sortAt);
+      const items = [...automaticItems, ...tickerCustomMessages.map(text => ({ kind: 'custom', text }))];
 
       if (infoTickerDismissed || !items.length) {
         ticker.hidden = true;
