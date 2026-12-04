@@ -129,6 +129,15 @@ function initPhotoDialog() {
   });
 }
 
+function setScrollbarThumbImage(url) {
+  const content = document.querySelector('[data-obreiro-scroll-thumb-content]');
+  if (!content) return;
+  const imageUrl = safeImageUrl(url);
+  content.innerHTML = imageUrl
+    ? `<img src="${escapeHtml(imageUrl)}" alt="" />`
+    : '<i class="fas fa-arrows-left-right"></i>';
+}
+
 function initScrollbar(list) {
   const scrollbar = document.querySelector('[data-obreiro-scrollbar]');
   const track = scrollbar?.querySelector('[data-obreiro-scroll-track]');
@@ -303,6 +312,7 @@ async function loadCorpoObreiros() {
     if (!obreiros.length) return;
 
     renderObreiros(list, obreiros);
+    setScrollbarThumbImage(data.scrollThumbUrl);
     initScrollbar(list);
     initInteractions(list);
     if (hasPresident) section.dataset.hasPresident = 'true';

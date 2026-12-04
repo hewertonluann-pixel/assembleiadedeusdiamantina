@@ -83,6 +83,7 @@
 .corpo-obreiros__scrollbar-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: #3a3d43; pointer-events: none; }
 .corpo-obreiros__scrollbar-thumb { position: absolute; top: 0; left: 0; display: grid; width: 50px; height: 50px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #0b1d4d; background: var(--gold); box-shadow: 0 4px 10px rgba(0,0,0,.24); cursor: grab; touch-action: none; transform: translateX(-50%); }
 .corpo-obreiros__scrollbar-thumb > span { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: #fff; font-size: .82rem; }
+.corpo-obreiros__scrollbar-thumb > span img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .corpo-obreiros__scrollbar-thumb.is-dragging { cursor: grabbing; filter: brightness(1.07); }
 .corpo-obreiros__scrollbar-thumb:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .corpo-obreiros__scrollbar-hints { position: absolute; top: 23px; left: 0; display: flex; gap: 34px; color: var(--primary); pointer-events: none; transform: translateX(-50%); transition: opacity .2s ease; }

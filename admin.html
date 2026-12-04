@@ -437,6 +437,16 @@ a{color:inherit;text-decoration:none;}
             <hr class="leadership-admin-divider" />
             <div class="leadership-admin-list-header"><div><h3 class="admin-subtitle"><i class="fas fa-users" style="color:var(--primary);margin-right:.35rem;"></i>Corpo de obreiros</h3><small class="form-hint">A ordem da lista será a ordem exibida na página inicial. Arraste pelo ícone ou use as setas para reorganizar.</small></div><button type="button" class="btn btn-ghost" id="btn-add-obreiro"><i class="fas fa-plus"></i> Adicionar pastor</button></div>
             <div id="obreiros-admin-container"></div>
+            <div class="form-group" style="margin-top:1.25rem;">
+              <label class="form-label">Imagem interna da barra de rolagem</label>
+              <small class="form-hint" style="display:block;margin-bottom:.65rem;">Opcional. Esta imagem aparecerá dentro do círculo dourado que controla a galeria. Prefira uma imagem quadrada, PNG ou WEBP, de até 10 MB.</small>
+              <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+                <div class="leadership-photo-preview compact" id="lf-scroll-thumb-preview" style="width:64px;height:64px;border-radius:50%;"><i class="fas fa-arrows-left-right"></i><span>Sem imagem</span></div>
+                <label class="btn btn-ghost btn-small"><i class="fas fa-image"></i> Escolher imagem<input type="file" id="lf-scroll-thumb-file" accept="image/jpeg,image/webp,image/png" hidden /></label>
+                <button type="button" class="btn btn-gold btn-small" id="lf-scroll-thumb-upload" disabled><i class="fas fa-upload"></i> Enviar imagem</button>
+              </div>
+              <div class="progress-bar-wrap" id="lf-scroll-thumb-progress-wrap"><div class="progress-bar-fill" id="lf-scroll-thumb-progress"></div></div>
+            </div>
             <button type="button" class="btn btn-primary" id="btn-save-leadership" style="margin-top:1rem;"><i class="fas fa-save"></i> Salvar liderança</button>
           </div>
         </div>
@@ -1582,7 +1592,7 @@ function escapeHtml(value){
   return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 function defaultLeadership(){
-  return {presidente:{nome:'',funcao:'Pastor Presidente',bio:'',fotoUrl:'',alt:''},obreiros:[]};
+  return {presidente:{nome:'',funcao:'Pastor Presidente',bio:'',fotoUrl:'',alt:''},obreiros:[],scrollThumbUrl:''};
 }
 async function loadHomeConfig(){
   showEl('home-loading',true);showEl('home-form',false);
@@ -1667,6 +1677,7 @@ function renderLeadershipAdmin(){
   document.getElementById('lf-president-bio').value=p.bio||'';
   document.getElementById('lf-president-alt').value=p.alt||'';
   setLeadershipPreview('lf-president-preview',p.fotoUrl,p.alt||p.nome||'Retrato do pastor presidente');
+  setLeadershipPreview('lf-scroll-thumb-preview',leadershipData.scrollThumbUrl,'Imagem interna do marcador','fa-arrows-left-right');
   const cont=document.getElementById('obreiros-admin-container');
   if(!leadershipData.obreiros.length){
     cont.innerHTML='<div class="leadership-admin-empty"><i class="fas fa-user-plus"></i><p>Nenhum pastor adicionado. Use “Adicionar pastor” para criar o primeiro espaço.</p></div>';
@@ -1734,11 +1745,31 @@ document.getElementById('lf-president-upload').addEventListener('click',async()=
   }catch(e){toast('Erro no upload da foto: '+e.message,'error');wrap.style.display='none';}
   btn.disabled=false;
 });
+let scrollThumbSelectedFile=null;
+document.getElementById('lf-scroll-thumb-file').addEventListener('change',event=>{
+  const file=event.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')||file.size>10*1024*1024){event.target.value='';toast('Selecione uma imagem de até 10 MB.','error');return;}
+  scrollThumbSelectedFile=file;
+  setLeadershipPreview('lf-scroll-thumb-preview',URL.createObjectURL(file),'Prévia da imagem interna do marcador','fa-arrows-left-right');
+  document.getElementById('lf-scroll-thumb-upload').disabled=false;
+});
+document.getElementById('lf-scroll-thumb-upload').addEventListener('click',async()=>{
+  if(!scrollThumbSelectedFile)return;
+  const btn=document.getElementById('lf-scroll-thumb-upload');const wrap=document.getElementById('lf-scroll-thumb-progress-wrap');const fill=document.getElementById('lf-scroll-thumb-progress');
+  btn.disabled=true;wrap.style.display='block';
+  try{
+    const file=scrollThumbSelectedFile;const extension=(file.name.split('.').pop()||'png').replace(/[^a-z0-9]/gi,'').toLowerCase()||'png';
+    leadershipData.scrollThumbUrl=await uploadImageFile(file,`img/lideranca/scroll-thumb-${Date.now()}.${extension}`,(done,total)=>{fill.style.width=Math.round((done/total)*100)+'%';});
+    scrollThumbSelectedFile=null;setLeadershipPreview('lf-scroll-thumb-preview',leadershipData.scrollThumbUrl,'Imagem interna do marcador','fa-arrows-left-right');fill.style.width='100%';toast('Imagem do marcador enviada!');
+    setTimeout(()=>{wrap.style.display='none';fill.style.width='0%';},1500);
+  }catch(e){toast('Erro no upload da imagem do marcador: '+e.message,'error');wrap.style.display='none';}
+  btn.disabled=false;
+});
 document.getElementById('btn-save-leadership').addEventListener('click',async()=>{
   const p=leadershipData.presidente||defaultLeadership().presidente;
   leadershipData.presidente={nome:document.getElementById('lf-president-name').value.trim(),funcao:document.getElementById('lf-president-role').value.trim(),bio:document.getElementById('lf-president-bio').value.trim(),fotoUrl:p.fotoUrl||'',alt:document.getElementById('lf-president-alt').value.trim()};
   leadershipData.obreiros=leadershipData.obreiros.map((o,i)=>({...o,nome:document.querySelector(`[data-lead-field="nome"][data-i="${i}"]`)?.value.trim()||'',funcao:document.querySelector(`[data-lead-field="funcao"][data-i="${i}"]`)?.value.trim()||'',local:document.querySelector(`[data-lead-field="local"][data-i="${i}"]`)?.value.trim()||'',alt:document.querySelector(`[data-lead-field="alt"][data-i="${i}"]`)?.value.trim()||''}));
-  try{await setDoc(doc(db,'site','lideranca'),{presidente:leadershipData.presidente,obreiros:leadershipData.obreiros,atualizadoEm:serverTimestamp()},{merge:true});toast('Liderança salva!');}
+  try{await setDoc(doc(db,'site','lideranca'),{presidente:leadershipData.presidente,obreiros:leadershipData.obreiros,scrollThumbUrl:leadershipData.scrollThumbUrl||'',atualizadoEm:serverTimestamp()},{merge:true});toast('Liderança salva!');}
   catch(e){toast('Erro ao salvar liderança: '+e.message,'error');}
 });
 function renderCultos(){
