@@ -116,20 +116,7 @@
     .hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
     .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
 
-    .stats-bar { background: var(--primary); }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-    .stat-item {
-      padding: 22px 24px;
-      border-right: 1px solid rgba(255,255,255,0.1);
-      display: flex; align-items: center; gap: 14px; color: #fff;
-    }
-    .stat-item:last-child { border-right: none; }
-    .stat-item i { font-size: 1.6rem; opacity: 0.75; color: var(--gold); }
-    .stat-item strong { display: block; font-size: 1.4rem; line-height: 1; font-family: 'Playfair Display', serif; }
-    .stat-item span { font-size: 0.8rem; opacity: 0.75; }
-
     .congregacoes-section { padding: 90px 0 100px; background: var(--light); }
-    .congregacoes-section > .stats-bar { margin: 0 0 40px; }
     .section-intro { text-align: center; max-width: 620px; margin: 0 auto 40px; }
     .section-intro p { color: var(--gray); }
 
@@ -401,14 +388,6 @@
         min-height: 48px;
       }
 
-      /* Stats bar com separador claro entre itens */
-      .stat-item {
-        border-right: none;
-        border-bottom: 2px solid rgba(255,255,255,0.12);
-        padding: 18px 20px;
-      }
-      .stat-item:last-child { border-bottom: none; }
-
       /* WhatsApp float menor e reposicionado */
       .whatsapp-float { bottom: 20px; right: 16px; width: 52px; height: 52px; font-size: 1.5rem; }
 
@@ -472,41 +451,6 @@
         <h2 class="section-title center" id="titulo-congregacoes">Pontos de Pregação</h2>
         <p>Clique em <strong>"Ver perfil"</strong> para conhecer a história, dirigente e galeria de fotos de cada congregação.</p>
       </div>
-    </div>
-
-    <div class="stats-bar" role="region" aria-label="Dados do ministério">
-      <div class="container">
-        <div class="stats-grid">
-          <div class="stat-item">
-            <i class="fas fa-church" aria-hidden="true"></i>
-            <div>
-              <strong id="stat-total">—</strong>
-              <span>Congregações</span>
-            </div>
-          </div>
-          <div class="stat-item">
-            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-            <div><strong>MG</strong><span>Minas Gerais</span></div>
-          </div>
-          <div class="stat-item">
-            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
-            <div>
-              <strong id="stat-fundacao">—</strong>
-              <span>Fundação</span>
-            </div>
-          </div>
-          <div class="stat-item">
-            <i class="fas fa-user-tie" aria-hidden="true"></i>
-            <div>
-              <strong id="stat-lider">—</strong>
-              <span>Liderança</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="container">
 
       <!-- Campo de busca -->
       <div class="busca-wrapper">
@@ -828,7 +772,6 @@
           item.search = `${c.badge || ''} ${c.nome || ''} ${c.endereco || ''} ${c.cidade || ''} ${scheduleSearch}`.toLowerCase();
         });
         renderCards();
-        document.getElementById('stat-total').textContent = String(congregacoes.length).padStart(2, '0');
         ativarBusca();
       } catch (err) {
         console.error('Erro ao carregar congregações:', err);
@@ -846,8 +789,6 @@
             whatsappFloatEnabled: h.whatsappFloatEnabled !== false,
             contributionFloatEnabled: h.contributionFloatEnabled === true
           });
-          if (h.fundacao)  document.getElementById('stat-fundacao').textContent = h.fundacao;
-          if (h.lideranca) document.getElementById('stat-lider').textContent    = h.lideranca;
 
           if (Array.isArray(h.cultos) && h.cultos.length) {
             const ul = document.getElementById('footer-cultos');
