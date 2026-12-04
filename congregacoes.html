@@ -116,37 +116,6 @@
     .hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
     .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
 
-    .page-hero {
-      padding-top: 80px;
-      min-height: 340px;
-      background: linear-gradient(135deg, #0f1f5c 0%, #1A3A8F 55%, #2d5ac8 100%);
-      display: flex; align-items: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .page-hero::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: url('https://picsum.photos/seed/diamantina-church/1400/500') center/cover no-repeat;
-      opacity: 0.10;
-    }
-    .page-hero-content { position: relative; z-index: 1; padding: 60px 0 56px; }
-    .page-hero-content .section-tag { background: rgba(212,160,23,0.18); color: var(--gold); }
-    .page-hero-content h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      color: #fff; line-height: 1.15; margin-bottom: 16px;
-    }
-    .page-hero-content p { color: rgba(255,255,255,0.78); max-width: 560px; font-size: 1rem; }
-    .breadcrumb {
-      display: flex; align-items: center; gap: 8px;
-      margin-bottom: 20px; font-size: 0.82rem;
-      color: rgba(255,255,255,0.55);
-    }
-    .breadcrumb a { color: rgba(255,255,255,0.55); transition: var(--transition); }
-    .breadcrumb a:hover { color: var(--gold); }
-    .breadcrumb i { font-size: 0.65rem; }
-
     .stats-bar { background: var(--primary); }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
     .stat-item {
@@ -160,6 +129,7 @@
     .stat-item span { font-size: 0.8rem; opacity: 0.75; }
 
     .congregacoes-section { padding: 90px 0 100px; background: var(--light); }
+    .congregacoes-section > .stats-bar { margin: 0 0 40px; }
     .section-intro { text-align: center; max-width: 620px; margin: 0 auto 40px; }
     .section-intro p { color: var(--gray); }
 
@@ -405,11 +375,6 @@
 
     /* ── Responsivo 600px — MOBILE ── */
     @media (max-width: 600px) {
-      /* Hero compacto */
-      .page-hero { min-height: 220px; }
-      .page-hero-content { padding: 32px 0 28px; }
-      .page-hero-content h1 { font-size: 1.7rem; }
-
       .visualizacao-toolbar { align-items: stretch; flex-direction: column; gap: 12px; margin-bottom: 20px; }
       .view-toggle { width: 100%; }
       .view-toggle button { flex: 1; justify-content: center; }
@@ -500,51 +465,6 @@
     </div>
   </header>
 
-  <section class="page-hero" aria-label="Cabeçalho da página de congregações">
-    <div class="container page-hero-content">
-      <nav class="breadcrumb" aria-label="Trilha de navegação">
-        <a href="index.html">Início</a>
-        <i class="fas fa-chevron-right"></i>
-        <span>Congregações</span>
-      </nav>
-      <span class="section-tag">Ministério de Diamantina</span>
-      <h1>Nossas Congregações</h1>
-      <p>Pontos de pregação e comunhão espalhados pela região. Encontre a unidade mais próxima de você e venha nos visitar.</p>
-    </div>
-  </section>
-
-  <div class="stats-bar" role="region" aria-label="Dados do ministério">
-    <div class="container">
-      <div class="stats-grid">
-        <div class="stat-item">
-          <i class="fas fa-church" aria-hidden="true"></i>
-          <div>
-            <strong id="stat-total">—</strong>
-            <span>Congregações</span>
-          </div>
-        </div>
-        <div class="stat-item">
-          <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-          <div><strong>MG</strong><span>Minas Gerais</span></div>
-        </div>
-        <div class="stat-item">
-          <i class="fas fa-calendar-alt" aria-hidden="true"></i>
-          <div>
-            <strong id="stat-fundacao">—</strong>
-            <span>Fundação</span>
-          </div>
-        </div>
-        <div class="stat-item">
-          <i class="fas fa-user-tie" aria-hidden="true"></i>
-          <div>
-            <strong id="stat-lider">—</strong>
-            <span>Liderança</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <section class="congregacoes-section" id="congregacoes" aria-labelledby="titulo-congregacoes">
     <div class="container">
       <div class="section-intro">
@@ -552,6 +472,41 @@
         <h2 class="section-title center" id="titulo-congregacoes">Pontos de Pregação</h2>
         <p>Clique em <strong>"Ver perfil"</strong> para conhecer a história, dirigente e galeria de fotos de cada congregação.</p>
       </div>
+    </div>
+
+    <div class="stats-bar" role="region" aria-label="Dados do ministério">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <i class="fas fa-church" aria-hidden="true"></i>
+            <div>
+              <strong id="stat-total">—</strong>
+              <span>Congregações</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+            <div><strong>MG</strong><span>Minas Gerais</span></div>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+            <div>
+              <strong id="stat-fundacao">—</strong>
+              <span>Fundação</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-user-tie" aria-hidden="true"></i>
+            <div>
+              <strong id="stat-lider">—</strong>
+              <span>Liderança</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
 
       <!-- Campo de busca -->
       <div class="busca-wrapper">
