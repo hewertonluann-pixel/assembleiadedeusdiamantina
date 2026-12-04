@@ -61,6 +61,9 @@
       <button class="info-ticker__toggle" id="info-ticker-toggle" type="button" aria-label="Pausar movimento" aria-pressed="false" hidden>
         <i class="fas fa-pause" aria-hidden="true"></i>
       </button>
+      <button class="info-ticker__close" id="info-ticker-close" type="button" aria-label="Ocultar tarja informativa" title="Ocultar avisos">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
     </div>
     <span class="sr-only" id="info-ticker-live" role="status" aria-live="polite" aria-atomic="true"></span>
   </header>
@@ -634,6 +637,7 @@
     let tickerAgendaEvents = [];
     let tickerCongregations = [];
     let infoTickerUserPaused = false;
+    let infoTickerDismissed = false;
     function parseAgendaDate(value) {
       const parts = String(value || '').split('-').map(Number);
       if (parts.length !== 3 || parts.some(n => !Number.isInteger(n))) return null;
@@ -791,9 +795,10 @@
       const track = document.getElementById('info-ticker-track');
       const viewport = document.getElementById('info-ticker-viewport');
       const button = document.getElementById('info-ticker-toggle');
+      const closeButton = document.getElementById('info-ticker-close');
       const live = document.getElementById('info-ticker-live');
       const header = document.getElementById('header');
-      if (!ticker || !track || !viewport || !button || !header) return;
+      if (!ticker || !track || !viewport || !button || !closeButton || !header) return;
 
       const schedules = tickerCongregations.map(congregation => ({ congregation, items: getWeeklySchedule(congregation).items }));
       const sedeHasSchedule = schedules.some(({ congregation, items }) => /\bsede\b/i.test(`${congregation.badge || ''} ${congregation.nome || ''}`) && items.length > 0);
@@ -818,7 +823,7 @@
       const items = [...tickerAgendaItems(), ...recurring.sort((a, b) => a.sortAt - b.sortAt).slice(0, INFO_TICKER_MAX_SCHEDULES)]
         .sort((a, b) => a.sortAt - b.sortAt);
 
-      if (!items.length) {
+      if (infoTickerDismissed || !items.length) {
         ticker.hidden = true;
         header.classList.remove('has-info-ticker');
         track.innerHTML = '';
@@ -854,6 +859,10 @@
       const ticker = document.getElementById('info-ticker');
       const button = document.getElementById('info-ticker-toggle');
       if (ticker && button) updateInfoTickerToggle(button, ticker);
+    });
+    document.getElementById('info-ticker-close')?.addEventListener('click', () => {
+      infoTickerDismissed = true;
+      renderInfoTicker();
     });
     window.addEventListener('resize', updateInfoTickerHeaderOffset, { passive: true });
     updateInfoTickerHeaderOffset();
