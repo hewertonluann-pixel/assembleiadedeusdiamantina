@@ -219,6 +219,26 @@ a{color:inherit;text-decoration:none;}
 .modal-tab-panel{display:none;flex-direction:column;gap:1rem;}
 .modal-tab-panel.active{display:flex;}
 
+/* PROGRAMAÇÃO SEMANAL DAS CONGREGAÇÕES */
+.cong-header-actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;}
+.cong-weekly-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-top:.65rem;}
+.cong-weekday{min-width:0;padding:.75rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface3);}
+.cong-weekday__head{display:flex;align-items:center;gap:.55rem;font-weight:600;cursor:pointer;}
+.cong-weekday__head input{width:1rem;height:1rem;accent-color:var(--gold);}
+.cong-weekday__rows{display:flex;flex-direction:column;gap:.55rem;margin-top:.65rem;}
+.cong-weekday__rows[hidden]{display:none;}
+.cong-activity-row{display:grid;grid-template-columns:minmax(95px,.8fr) minmax(0,1.4fr) 36px;gap:.45rem;align-items:end;}
+.cong-activity-row .form-group{min-width:0;margin:0;}
+.cong-activity-row .form-label{font-size:.72rem;}
+.cong-activity-row .form-input{min-width:0;padding:.55rem .6rem;font-size:.82rem;}
+.cong-activity-remove{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;}
+.cong-add-activity{align-self:flex-start;padding:.35rem 0;border:0;background:none;color:var(--gold);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;}
+.cong-add-activity:hover{text-decoration:underline;}
+.cong-legacy-schedule{margin-top:.5rem;color:var(--muted);font-size:.78rem;}
+.cong-legacy-schedule summary{cursor:pointer;color:var(--primary-h);font-weight:600;}
+.cong-legacy-schedule p{margin:.45rem 0 0;padding:.6rem .7rem;border-radius:8px;background:var(--surface3);white-space:pre-wrap;overflow-wrap:anywhere;}
+@media(max-width:620px){.cong-header-actions{width:100%;}.cong-header-actions .btn{flex:1;justify-content:center;}.cong-weekly-editor{grid-template-columns:1fr;}}
+
 /* HYBRID FOTO */
 .hybrid-preview{width:100%;aspect-ratio:16/9;background:var(--surface3);border-radius:var(--radius);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:2rem;position:relative;}
 .hybrid-preview img{width:100%;height:100%;object-fit:cover;}
@@ -348,7 +368,10 @@ a{color:inherit;text-decoration:none;}
     <section class="page" id="page-congregacoes">
       <div class="section-header">
         <div><h1 class="section-title">Congregações</h1><p class="section-subtitle">Gerencie as congregações do ministério</p></div>
-        <button class="btn btn-gold" id="btn-nova-cong"><i class="fas fa-plus"></i> Nova Congregação</button>
+        <div class="cong-header-actions">
+          <button class="btn btn-ghost" id="btn-importar-horarios"><i class="fas fa-file-import"></i> Importar horários antigos</button>
+          <button class="btn btn-gold" id="btn-nova-cong"><i class="fas fa-plus"></i> Nova Congregação</button>
+        </div>
       </div>
       <div id="cong-loading" class="spinner"></div>
       <div id="cong-list" class="admin-grid" style="display:none;"></div>
@@ -650,7 +673,16 @@ a{color:inherit;text-decoration:none;}
           <div class="form-group"><label class="form-label">Cidade - UF</label><input type="text" id="cong-cidade" class="form-input" placeholder="Diamantina - MG" /></div>
           <div class="form-group"><label class="form-label">Ordem de exibição</label><input type="number" id="cong-ordem" class="form-input" placeholder="1" min="1" /></div>
         </div>
-        <div class="form-group"><label class="form-label">Horários</label><input type="text" id="cong-horario" class="form-input" placeholder="Domingo 18h | Quarta 19:30h" /></div>
+        <div class="form-group">
+          <label class="form-label">Programação semanal</label>
+          <small class="form-hint">Marque os dias e informe cada horário em HH:MM e o nome da atividade. Você pode cadastrar mais de uma atividade no mesmo dia.</small>
+          <div class="cong-weekly-editor" id="cong-weekly-editor"></div>
+          <small class="form-hint" id="cong-weekly-note"></small>
+          <details class="cong-legacy-schedule" id="cong-legacy-schedule" hidden>
+            <summary>Texto antigo preservado</summary>
+            <p id="cong-legacy-schedule-text"></p>
+          </details>
+        </div>
         <div class="form-group"><label class="form-label">Endereço para Maps</label><input type="text" id="cong-maps" class="form-input" /><span style="font-size:0.75rem;color:var(--muted);">Endereço completo para busca no Google Maps.</span></div>
         <div class="form-group"><label class="form-label">Badge da unidade (opcional)</label><input type="text" id="cong-badge" class="form-input" placeholder="Ex: Sede, Pedra Grande..." /></div>
       </div>
@@ -774,10 +806,12 @@ a{color:inherit;text-decoration:none;}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, addDoc, deleteDoc, orderBy, query, serverTimestamp }
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, addDoc, deleteDoc, orderBy, query, serverTimestamp, writeBatch }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+import { WEEKDAY_OPTIONS, normalizeWeeklySchedule, parseLegacySchedule, formatWeeklySchedule, getWeeklySchedule }
+  from "./js/congregacao-programacao.js?v=1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBtMB9qs34H8qMjaA_XavJdrUSpOASYBos",
@@ -1090,7 +1124,7 @@ function renderCongs(){
         <p class="admin-card-sub">
           <i class="fas fa-map-marker-alt" style="color:var(--gold);margin-right:.3rem;"></i>${c.endereco||'—'}<br/>
           ${c.cidade?`<span style="color:var(--faint)">${c.cidade}</span>`:''}
-          ${c.horario?`<br/><i class="fas fa-clock" style="color:var(--muted);margin-right:.3rem;"></i><span style="color:var(--muted)">${c.horario}</span>`:''}
+          ${(()=>{const schedule=getWeeklySchedule(c);const text=schedule.items.length?formatWeeklySchedule(schedule.items):(c.horario||'');return text?`<br/><i class="fas fa-clock" style="color:var(--muted);margin-right:.3rem;"></i><span style="color:var(--muted)">${escapeHtml(text)}</span>`:'';})()}
           ${Array.isArray(c.galeria)&&c.galeria.length?`<br/><i class="fas fa-images" style="color:var(--muted);margin-right:.3rem;"></i><span style="color:var(--faint)">${c.galeria.length} foto(s) na galeria</span>`:''}
         </p>
       </div>
@@ -1107,6 +1141,72 @@ function renderCongs(){
 let _galeriaUrls=[];
 let _fotoFile=null;
 let _dirigFile=null;
+let _hasStructuredSchedule=false;
+
+function renderScheduleActivity(item={}){
+  return `<div class="cong-activity-row">
+    <div class="form-group"><label class="form-label">Horário</label><input type="time" step="60" class="form-input" data-schedule-time value="${escapeHtml(item.hora||'')}" /></div>
+    <div class="form-group"><label class="form-label">Atividade</label><input type="text" maxlength="80" class="form-input" data-schedule-name placeholder="Ex.: Culto de ensino" value="${escapeHtml(item.nome||'')}" /></div>
+    <button type="button" class="btn btn-danger cong-activity-remove" data-remove-activity aria-label="Remover atividade"><i class="fas fa-trash" aria-hidden="true"></i></button>
+  </div>`;
+}
+
+function renderWeeklyScheduleEditor(value=[]){
+  const items=normalizeWeeklySchedule(value);
+  const editor=document.getElementById('cong-weekly-editor');
+  editor.innerHTML=WEEKDAY_OPTIONS.map(day=>{
+    const dayItems=items.filter(item=>item.diaSemana===day.key);
+    const selected=dayItems.length>0;
+    return `<section class="cong-weekday">
+      <label class="cong-weekday__head"><input type="checkbox" data-schedule-day value="${day.key}" ${selected?'checked':''} /><span>${day.label}</span></label>
+      <div class="cong-weekday__rows" data-day-rows="${day.key}" ${selected?'':'hidden'}>
+        ${dayItems.map(renderScheduleActivity).join('')}
+        <button type="button" class="cong-add-activity" data-add-activity="${day.key}"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar horário</button>
+      </div>
+    </section>`;
+  }).join('');
+}
+
+document.getElementById('cong-weekly-editor').addEventListener('change',event=>{
+  const checkbox=event.target.closest('[data-schedule-day]');
+  if(!checkbox)return;
+  const rows=document.querySelector(`[data-day-rows="${checkbox.value}"]`);
+  rows.hidden=!checkbox.checked;
+  if(checkbox.checked&&!rows.querySelector('.cong-activity-row')){
+    rows.insertAdjacentHTML('afterbegin',renderScheduleActivity());
+  }
+});
+document.getElementById('cong-weekly-editor').addEventListener('click',event=>{
+  const add=event.target.closest('[data-add-activity]');
+  if(add){
+    const rows=document.querySelector(`[data-day-rows="${add.dataset.addActivity}"]`);
+    rows.insertAdjacentHTML('afterbegin',renderScheduleActivity());
+    rows.querySelector('[data-schedule-time]')?.focus();
+    return;
+  }
+  const remove=event.target.closest('[data-remove-activity]');
+  if(remove)remove.closest('.cong-activity-row')?.remove();
+});
+
+function collectWeeklySchedule(){
+  const items=[];
+  for(const day of WEEKDAY_OPTIONS){
+    const checkbox=document.querySelector(`[data-schedule-day][value="${day.key}"]`);
+    if(!checkbox?.checked)continue;
+    const rows=document.querySelector(`[data-day-rows="${day.key}"]`);
+    for(const row of rows.querySelectorAll('.cong-activity-row')){
+      const hora=row.querySelector('[data-schedule-time]').value.trim();
+      const nome=row.querySelector('[data-schedule-name]').value.trim();
+      if(!hora&&!nome)continue;
+      if(!hora||!nome){
+        toast(`Complete horário e atividade para ${day.label}, ou remova a linha incompleta.`,'error');
+        return null;
+      }
+      items.push({diaSemana:day.key,hora,nome});
+    }
+  }
+  return normalizeWeeklySchedule(items);
+}
 
 // Render galeria no modal
 function renderGaleriaAdmin(){
@@ -1277,7 +1377,18 @@ function openCongModal(cong=null){
   document.getElementById('cong-end').value=cong?.endereco||'';
   document.getElementById('cong-cidade').value=cong?.cidade||'';
   document.getElementById('cong-ordem').value=cong?.ordem||'';
-  document.getElementById('cong-horario').value=cong?.horario||'';
+  const legacySchedule=String(cong?.horario||'');
+  const parsedLegacy=parseLegacySchedule(legacySchedule);
+  _hasStructuredSchedule=Array.isArray(cong?.programacaoSemanal);
+  const initialSchedule=_hasStructuredSchedule?normalizeWeeklySchedule(cong.programacaoSemanal):(parsedLegacy.complete?parsedLegacy.items:[]);
+  renderWeeklyScheduleEditor(initialSchedule);
+  const weeklyNote=document.getElementById('cong-weekly-note');
+  if(_hasStructuredSchedule)weeklyNote.textContent='A programação estruturada será atualizada ao salvar. O texto antigo, se existir, permanece preservado.';
+  else if(parsedLegacy.complete)weeklyNote.textContent='Os dias e horários do campo antigo foram reconhecidos e pré-preenchidos como “Culto”. O texto original continua preservado.';
+  else if(legacySchedule.trim())weeklyNote.textContent='Não foi possível interpretar o texto antigo com segurança. Ele continuará preservado; revise-o abaixo e cadastre os horários estruturados quando possível.';
+  else weeklyNote.textContent='Os horários cadastrados aqui também poderão ser usados na tarja informativa da página inicial.';
+  document.getElementById('cong-legacy-schedule').hidden=!legacySchedule.trim();
+  document.getElementById('cong-legacy-schedule-text').textContent=legacySchedule;
   document.getElementById('cong-maps').value=cong?.maps||'';
   document.getElementById('cong-badge').value=cong?.badge||'';
   // Foto principal
@@ -1313,7 +1424,44 @@ window.deleteCong=async(id,_nome)=>{
   try{await deleteDoc(doc(db,'congregacoes',id));toast(`"${nome}" removida.`);loadCongs();loadDashboard();}
   catch(e){toast('Erro: '+e.message,'error');}
 };
+async function importLegacySchedules(){
+  const button=document.getElementById('btn-importar-horarios');
+  button.disabled=true;
+  try{
+    const snapshot=await getDocs(collection(db,'congregacoes'));
+    const candidates=[];
+    let ambiguous=0;
+    snapshot.docs.forEach(item=>{
+      const data=item.data()||{};
+      if(Array.isArray(data.programacaoSemanal))return;
+      if(!String(data.horario||'').trim())return;
+      const parsed=parseLegacySchedule(data.horario);
+      if(parsed.complete)candidates.push({id:item.id,items:parsed.items});
+      else ambiguous++;
+    });
+    if(!candidates.length){
+      toast(ambiguous?`Nenhum horário pôde ser importado automaticamente; ${ambiguous} texto(s) ambíguo(s) foram mantidos sem alteração.`:'Não há horários antigos pendentes de importação.','info');
+      return;
+    }
+    const confirmed=window.confirm(`Importar os horários antigos de ${candidates.length} congregação(ões)?\n\nSomente textos reconhecidos integralmente serão convertidos. O campo legado “horario” não será alterado. ${ambiguous?`${ambiguous} texto(s) ambíguo(s) serão ignorados e continuarão preservados.`:'Nenhum texto ambíguo encontrado.'}`);
+    if(!confirmed)return;
+    for(let offset=0;offset<candidates.length;offset+=450){
+      const batch=writeBatch(db);
+      candidates.slice(offset,offset+450).forEach(item=>batch.update(doc(db,'congregacoes',item.id),{programacaoSemanal:item.items}));
+      await batch.commit();
+    }
+    toast(`Programação importada para ${candidates.length} congregação(ões). Os textos originais foram preservados.${ambiguous?` ${ambiguous} texto(s) ambíguo(s) foram ignorados.`:''}`,'success');
+    await loadCongs();
+    loadDashboard();
+  }catch(error){
+    console.error('Erro ao importar horários antigos:',error);
+    toast('Não foi possível importar os horários: '+error.message,'error');
+  }finally{
+    button.disabled=false;
+  }
+}
 document.getElementById('btn-nova-cong').addEventListener('click',()=>openCongModal());
+document.getElementById('btn-importar-horarios').addEventListener('click',importLegacySchedules);
 document.getElementById('cong-modal-close').addEventListener('click',closeCongModal);
 document.getElementById('cong-modal-cancel').addEventListener('click',closeCongModal);
 document.getElementById('cong-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCongModal();});
@@ -1321,12 +1469,13 @@ document.getElementById('cong-modal-save').addEventListener('click',async()=>{
   const nome='Assembleia de Deus';
   const end=document.getElementById('cong-end').value.trim();
   if(!end){toast('O endereço é obrigatório.','error');return;}
+  const weeklySchedule=collectWeeklySchedule();
+  if(weeklySchedule===null)return;
   const id=document.getElementById('cong-id').value;
   const data={
     nome, endereco:end,
     cidade:document.getElementById('cong-cidade').value.trim(),
     ordem:parseInt(document.getElementById('cong-ordem').value)||99,
-    horario:document.getElementById('cong-horario').value.trim(),
     foto:document.getElementById('cong-foto').value.trim(),
     maps:document.getElementById('cong-maps').value.trim(),
     badge:document.getElementById('cong-badge').value.trim(),
@@ -1335,6 +1484,7 @@ document.getElementById('cong-modal-save').addEventListener('click',async()=>{
     historia:document.getElementById('cong-historia').value.trim(),
     galeria:_galeriaUrls,
   };
+  if(_hasStructuredSchedule||weeklySchedule.length)data.programacaoSemanal=weeklySchedule;
   try{
     if(id){await setDoc(doc(db,'congregacoes',id),data,{merge:true});toast('Congregação atualizada!');}
     else{await addDoc(collection(db,'congregacoes'),{...data,criadoEm:serverTimestamp()});toast('Congregação adicionada!');}

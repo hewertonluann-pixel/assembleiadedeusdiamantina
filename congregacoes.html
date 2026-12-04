@@ -281,6 +281,12 @@
       padding: 8px 14px; background: var(--light); border-radius: 8px;
     }
     .cong-horario i { color: var(--primary); }
+    .cong-horario--weekly { align-items: flex-start; }
+    .cong-horario__content { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+    .cong-horario__heading { color: var(--primary); font-size: .78rem; font-weight: 700; }
+    .cong-horario__list { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+    .cong-horario__item { font-size: .78rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .cong-horario__day { color: var(--primary); font-weight: 700; }
 
     /* ── Botões do card ── */
     .cong-card-actions {
@@ -311,8 +317,9 @@
     .cards-grid.list-view .cong-title-list { grid-column: 1; grid-row: 1; }
     .cards-grid.list-view .cong-badge--list { display: inline-flex; position: static; grid-column: 1; grid-row: 2; width: fit-content; margin-bottom: 2px; padding: 3px 8px; font-size: .58rem; letter-spacing: .8px; }
     .cards-grid.list-view .cong-address { grid-column: 1; grid-row: 3; gap: 4px; }
-    .cards-grid.list-view .cong-horario { display: none; }
-    .cards-grid.list-view .cong-card-actions { grid-column: 2; grid-row: 1 / span 3; min-width: 82px; display: flex; flex-direction: column; gap: 5px; margin-top: 0; }
+    .cards-grid.list-view .cong-horario { display: flex; grid-column: 1; grid-row: 4; align-items: flex-start; padding: 7px 9px; font-size: .76rem; }
+    .cards-grid.list-view .cong-horario__item { font-size: .72rem; }
+    .cards-grid.list-view .cong-card-actions { grid-column: 2; grid-row: 1 / span 4; min-width: 82px; display: flex; flex-direction: column; gap: 5px; margin-top: 0; }
     .cards-grid.list-view .cong-card-actions a { min-height: 0; padding: 6px 7px; gap: 4px; border-radius: 7px; font-size: .66rem; line-height: 1.1; }
     .cards-grid.list-view .cong-card-actions a i { font-size: .64rem; }
     .cards-grid.list-view .cong-badge { display: none; }
@@ -691,6 +698,7 @@
     import {
       getFirestore, collection, getDocs, doc, getDoc, orderBy, query
     } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+    import { getWeeklySchedule, getWeekdayLabel, formatWeeklySchedule } from './js/congregacao-programacao.js?v=1';
 
     const firebaseConfig = {
       apiKey:            "AIzaSyBtMB9qs34H8qMjaA_XavJdrUSpOASYBos",
@@ -737,6 +745,22 @@
       return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     }
 
+    function renderCongregationSchedule(cong) {
+      const schedule = getWeeklySchedule(cong);
+      if (!schedule.items.length) {
+        const legacy = String(cong.horario || '').trim();
+        return legacy
+          ? `<div class="cong-horario" aria-label="Horários de culto"><i class="fas fa-clock" aria-hidden="true"></i><span>${escapeHtml(legacy)}</span></div>`
+          : '';
+      }
+      return `<div class="cong-horario cong-horario--weekly" aria-label="Programação semanal">
+        <i class="fas fa-clock" aria-hidden="true"></i>
+        <div class="cong-horario__content"><strong class="cong-horario__heading">Programação semanal</strong>
+          <ul class="cong-horario__list">${schedule.items.map(item => `<li class="cong-horario__item"><span class="cong-horario__day">${escapeHtml(getWeekdayLabel(item.diaSemana))}</span> - ${escapeHtml(item.hora)} - ${escapeHtml(item.nome)}</li>`).join('')}</ul>
+        </div>
+      </div>`;
+    }
+
     function renderCard(docId, cong, index) {
       const badge = String(cong.badge || `Congregação ${String(index).padStart(2, '0')}`).trim();
       const foto = cong.foto || imgFallback(`${docId}-church`);
@@ -746,10 +770,12 @@
       const badgeClass = cong.badge ? '' : ' cong-badge--fallback';
       const title = `${IGREJA_NOME} — ${badge}`;
       const safeTitle = escapeHtml(title);
+      const schedule = getWeeklySchedule(cong);
+      const scheduleSearch = schedule.items.length ? formatWeeklySchedule(schedule.items) : (cong.horario || '');
 
       const article = document.createElement('article');
       article.className = 'cong-card fade-in';
-      article.dataset.search = `${badge} ${address} ${cong.horario || ''}`.toLowerCase();
+      article.dataset.search = `${badge} ${address} ${scheduleSearch}`.toLowerCase();
       article.innerHTML = `
         <a href="${pLink}" class="cong-card-img" aria-label="Ver perfil de ${safeTitle}">
           <img src="${escapeHtml(foto)}" alt="${safeTitle}" width="800" height="500" loading="lazy"
@@ -766,7 +792,7 @@
               <span>${escapeHtml(address || 'Endereço não informado')}</span>
             </div>
           </div>
-          ${cong.horario ? `<div class="cong-horario"><i class="fas fa-clock" aria-hidden="true"></i> ${escapeHtml(cong.horario)}</div>` : ''}
+          ${renderCongregationSchedule(cong)}
           <div class="cong-card-actions">
             <a class="btn-perfil" href="${pLink}" aria-label="Ver perfil de ${safeTitle}">
               <i class="fas fa-church" aria-hidden="true"></i> Perfil
@@ -839,7 +865,9 @@
         congregacoes = snap.docs.map(docSnap => ({ id: docSnap.id, data: docSnap.data() }));
         congregacoes.forEach(item => {
           const c = item.data || {};
-          item.search = `${c.badge || ''} ${c.nome || ''} ${c.endereco || ''} ${c.cidade || ''} ${c.horario || ''}`.toLowerCase();
+          const schedule = getWeeklySchedule(c);
+          const scheduleSearch = schedule.items.length ? formatWeeklySchedule(schedule.items) : (c.horario || '');
+          item.search = `${c.badge || ''} ${c.nome || ''} ${c.endereco || ''} ${c.cidade || ''} ${scheduleSearch}`.toLowerCase();
         });
         renderCards();
         document.getElementById('stat-total').textContent = String(congregacoes.length).padStart(2, '0');
