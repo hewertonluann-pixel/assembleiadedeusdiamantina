@@ -77,17 +77,17 @@
 .corpo-obreiros__rail::-webkit-scrollbar { display: none; }
 .corpo-obreiros__rail.is-dragging { cursor: grabbing; }
 
-.corpo-obreiros__scrollbar { position: relative; height: 42px; margin: 4px 10px 20px; }
-.corpo-obreiros__scrollbar-track { position: absolute; inset: 18px 0 auto; height: 6px; overflow: visible; border-radius: 999px; background: rgba(26,58,143,.11); cursor: pointer; touch-action: none; }
+.corpo-obreiros__scrollbar { position: relative; height: 64px; margin: 4px 10px 20px; }
+.corpo-obreiros__scrollbar-track { position: absolute; inset: 50% 0 auto; height: 6px; overflow: visible; border-radius: 999px; background: rgba(26,58,143,.11); cursor: pointer; touch-action: none; transform: translateY(-50%); }
 .corpo-obreiros__scrollbar-fill { position: absolute; inset: 0 auto 0 0; width: 20px; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--gold)); pointer-events: none; }
-.corpo-obreiros__scrollbar-thumb { position: absolute; z-index: 2; top: 50%; left: 0; display: grid; width: 40px; height: 30px; place-items: center; padding: 0; border: 1px solid rgba(26,58,143,.16); border-radius: 999px; color: var(--primary); background: #fff; box-shadow: 0 2px 8px rgba(16,43,104,.16); cursor: grab; touch-action: none; transform: translateY(-50%); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-.corpo-obreiros__scrollbar-thumb > span { display: grid; width: 22px; height: 22px; place-items: center; overflow: hidden; border-radius: 50%; color: var(--primary); background: rgba(26,58,143,.08); font-size: .68rem; }
+.corpo-obreiros__scrollbar-thumb { position: absolute; z-index: 2; top: 50%; left: 0; display: grid; width: 80px; height: 60px; place-items: center; padding: 0; border: 1px solid rgba(26,58,143,.16); border-radius: 999px; color: var(--primary); background: #fff; box-shadow: 0 2px 8px rgba(16,43,104,.16); cursor: grab; touch-action: none; transform: translateY(-50%); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.corpo-obreiros__scrollbar-thumb > span { display: grid; width: 44px; height: 44px; place-items: center; overflow: hidden; border-radius: 50%; color: var(--primary); background: rgba(26,58,143,.08); font-size: 1rem; }
 .corpo-obreiros__scrollbar-thumb > span img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .corpo-obreiros__scrollbar-thumb.is-dragging { cursor: grabbing; }
 .corpo-obreiros__scrollbar.is-scrolling .corpo-obreiros__scrollbar-thumb { border-color: rgba(212,160,23,.52); box-shadow: 0 0 0 5px rgba(212,160,23,.14), 0 3px 10px rgba(16,43,104,.18); transform: translateY(-50%) scaleY(1.08); }
 .corpo-obreiros__scrollbar.is-scrolling .corpo-obreiros__scrollbar-fill { filter: drop-shadow(0 0 4px rgba(212,160,23,.45)); }
 .corpo-obreiros__scrollbar-thumb:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-.corpo-obreiros__scrollbar-hints { position: absolute; z-index: 1; top: 50%; left: 20px; display: flex; gap: 14px; color: var(--primary); pointer-events: none; transform: translate(-50%,-50%); transition: opacity .22s ease; }
+.corpo-obreiros__scrollbar-hints { position: absolute; z-index: 1; top: 50%; left: 40px; display: flex; gap: 14px; color: var(--primary); pointer-events: none; transform: translate(-50%,-50%); transition: opacity .22s ease; }
 .corpo-obreiros__scrollbar-hints i { font-size: .68rem; animation: corpo-obreiros-nudge 1.8s ease-in-out infinite; }
 .corpo-obreiros__scrollbar-hints i:last-child { animation-delay: .15s; }
 .corpo-obreiros__scrollbar-thumb.is-dragging ~ .corpo-obreiros__scrollbar-hints { opacity: 0; }
