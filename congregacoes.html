@@ -264,6 +264,17 @@
       text-align: center;
     }
 
+    @media (min-width: 1200px) {
+      .cards-grid { gap: 18px; }
+      .cong-card-img { aspect-ratio: 16 / 8; }
+      .cong-card-body { padding: 18px 16px; gap: 10px; }
+      .cong-card-body h3 { font-size: 1rem; }
+      .cong-address { gap: 4px; font-size: .78rem; line-height: 1.35; }
+      .cong-horario { padding: 7px 10px; font-size: .78rem; }
+      .cong-card-actions { gap: 8px; }
+      .cong-card-actions a { gap: 5px; padding: 8px 6px; font-size: .72rem; white-space: nowrap; }
+    }
+
     /* Visualização em lista: mesma informação, leitura mais rápida e compacta. */
     .cards-grid.list-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
     .cards-grid.list-view .cong-card { display: block; min-height: 0; border-radius: 12px; box-shadow: 0 2px 12px rgba(26,58,143,.07); }
