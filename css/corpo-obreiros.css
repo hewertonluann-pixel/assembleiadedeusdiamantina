@@ -70,7 +70,7 @@
   padding: 22px 10px 34px;
   scrollbar-width: none;
   scrollbar-color: var(--gold) rgba(26,58,143,.1);
-  scroll-snap-type: x proximity;
+  scroll-behavior: auto;
   cursor: grab;
   user-select: none;
   -webkit-overflow-scrolling: touch;
@@ -106,7 +106,6 @@
   background: #e9edf5;
   box-shadow: 0 8px 18px rgba(16,43,104,.14);
   cursor: pointer;
-  scroll-snap-align: start;
   transform: rotate(2.8deg);
   transition: transform .28s cubic-bezier(.23,1,.32,1), box-shadow .28s ease, z-index 0s linear .28s;
 }
