@@ -157,17 +157,17 @@ function initScrollbar(list) {
     thumb.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
     scrollbar.hidden = max <= 1;
   };
-  const moveToClientX = clientX => {
+  const moveToClientX = (clientX, behavior = 'auto') => {
     const rect = track.getBoundingClientRect();
     const progress = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    list.scrollLeft = progress * maxScroll();
+    list.scrollTo({ left: progress * maxScroll(), behavior });
   };
   const bindPointerControl = element => {
     element.addEventListener('pointerdown', event => {
       event.preventDefault();
       element.setPointerCapture?.(event.pointerId);
       thumb.classList.add('is-dragging');
-      moveToClientX(event.clientX);
+      moveToClientX(event.clientX, element === track ? 'smooth' : 'auto');
       const move = moveEvent => moveToClientX(moveEvent.clientX);
       const stop = stopEvent => {
         element.releasePointerCapture?.(stopEvent.pointerId);
@@ -185,10 +185,10 @@ function initScrollbar(list) {
   bindPointerControl(thumb);
   thumb.addEventListener('keydown', event => {
     const step = Math.max(80, list.clientWidth * .3);
-    if (event.key === 'ArrowRight') { list.scrollLeft += step; event.preventDefault(); }
-    if (event.key === 'ArrowLeft') { list.scrollLeft -= step; event.preventDefault(); }
-    if (event.key === 'Home') { list.scrollLeft = 0; event.preventDefault(); }
-    if (event.key === 'End') { list.scrollLeft = maxScroll(); event.preventDefault(); }
+    if (event.key === 'ArrowRight') { list.scrollTo({ left: list.scrollLeft + step, behavior: 'smooth' }); event.preventDefault(); }
+    if (event.key === 'ArrowLeft') { list.scrollTo({ left: list.scrollLeft - step, behavior: 'smooth' }); event.preventDefault(); }
+    if (event.key === 'Home') { list.scrollTo({ left: 0, behavior: 'smooth' }); event.preventDefault(); }
+    if (event.key === 'End') { list.scrollTo({ left: maxScroll(), behavior: 'smooth' }); event.preventDefault(); }
   });
   let dragging = false;
   let startX = 0;
