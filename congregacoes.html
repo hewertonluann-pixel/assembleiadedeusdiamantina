@@ -178,7 +178,7 @@
     .view-toggle button:hover { color: var(--primary); background: rgba(26,58,143,.06); }
     .view-toggle button[aria-pressed="true"] { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(26,58,143,.18); }
 
-    .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
 
     /* Skeleton loader */
     .skeleton-card {
@@ -344,9 +344,14 @@
       50%{box-shadow:0 4px 28px rgba(37,211,102,0.7)}
     }
 
+    /* ── Responsivo 1200px ── */
+    @media (max-width: 1199px) {
+      .cards-grid:not(.list-view) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
     /* ── Responsivo 960px ── */
     @media (max-width: 960px) {
-      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .cards-grid:not(.list-view) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .footer-grid { grid-template-columns: 1fr 1fr; }
     }
 
@@ -367,7 +372,7 @@
       .view-toggle button { flex: 1; justify-content: center; }
 
       /* Cards em coluna única */
-      .cards-grid { grid-template-columns: 1fr; gap: 20px; }
+      .cards-grid:not(.list-view) { grid-template-columns: 1fr; gap: 20px; }
       .cards-grid.list-view { grid-template-columns: 1fr; gap: 10px; }
       .cards-grid.list-view .cong-card-body { display: flex; align-items: stretch; gap: 9px; padding: 13px 14px; }
       .cards-grid.list-view .cong-card-body h3 { padding-top: 0; }
