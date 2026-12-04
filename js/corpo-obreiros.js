@@ -1,7 +1,7 @@
 import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { db } from './firebase-client.js';
 
-const COMPONENT_URL = 'components/corpo-obreiros.html';
+const COMPONENT_URL = 'components/corpo-obreiros.html?v=2';
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -135,7 +135,7 @@ function setScrollbarThumbImage(url) {
   const imageUrl = safeImageUrl(url);
   content.innerHTML = imageUrl
     ? `<img src="${escapeHtml(imageUrl)}" alt="" />`
-    : '<i class="fas fa-arrows-left-right"></i>';
+    : '';
 }
 
 function initScrollbar(list) {
