@@ -386,6 +386,7 @@
     </div>
     <div class="footer-bottom">
       <p>&copy; 2026 Assembleia de Deus Ministério de Diamantina. Todos os direitos reservados.</p>
+      <p class="footer-visitor-counter" id="footer-visitor-counter" aria-live="polite"><i class="fas fa-eye" aria-hidden="true"></i> Acessos: <strong id="footer-visitor-count">—</strong></p>
     </div>
   </footer>
 
@@ -463,7 +464,7 @@
   <!-- ══ FIREBASE DYNAMIC CONTENT ══ -->
   <script type="module">
     import { db } from './js/firebase-client.js';
-    import { doc, getDoc, collection, getDocs, orderBy, query, where }
+    import { doc, getDoc, collection, getDocs, orderBy, query, where, runTransaction }
       from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -481,6 +482,30 @@
     }
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+
+    async function loadVisitorCounter() {
+      const countElement = document.getElementById('footer-visitor-count');
+      if (!countElement) return;
+      const counterRef = doc(db, 'site', 'estatisticas');
+      try {
+        const total = await runTransaction(db, async transaction => {
+          const snapshot = await transaction.get(counterRef);
+          const current = Number(snapshot.data()?.acessos || 0);
+          const next = Number.isFinite(current) && current >= 0 ? Math.floor(current) + 1 : 1;
+          transaction.set(counterRef, { acessos: next });
+          return next;
+        });
+        countElement.textContent = total.toLocaleString('pt-BR');
+      } catch (error) {
+        try {
+          const snapshot = await getDoc(counterRef);
+          const current = Number(snapshot.data()?.acessos);
+          if (Number.isFinite(current) && current >= 0) countElement.textContent = Math.floor(current).toLocaleString('pt-BR');
+        } catch (_) {
+          console.warn('loadVisitorCounter:', error);
+        }
+      }
     }
 
     function youtubeEmbedUrl(raw) {
@@ -1176,7 +1201,7 @@
     });
 
     // ── Disparar tudo em paralelo ─────────────────────────────────────────────
-    Promise.all([loadHome(), loadAgenda(), loadMins(), loadRedes(), loadImagens(), loadContato(), loadContribuicao(), loadNewsCarousel()]);
+    Promise.all([loadHome(), loadAgenda(), loadMins(), loadRedes(), loadImagens(), loadContato(), loadContribuicao(), loadNewsCarousel(), loadVisitorCounter()]);
   </script>
 
 </body>

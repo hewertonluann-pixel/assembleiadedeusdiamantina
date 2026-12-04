@@ -45,6 +45,15 @@ A conta principal `hewertonluann@gmail.com` mantém acesso por regra de seguran�
 
 Os campos `whatsappFloatEnabled` e `contributionFloatEnabled` controlam os botões flutuantes da home. O primeiro é ativado por padrão para manter o comportamento anterior, mas o botão só aparece se houver um número de WhatsApp em `site/redes`. O segundo vem desativado por padrão e só aparece quando for ativado no painel e houver chave Pix, nome e cidade do recebedor em `site/contribuicao`.
 
+### `site/estatisticas`
+```json
+{
+  "acessos": 1
+}
+```
+
+O documento mantém o total de acessos à página inicial. A home incrementa esse campo em uma unidade por carregamento usando uma transação do Firestore. As regras permitem publicamente apenas a criação inicial com `acessos: 1` e atualizações que alterem exclusivamente esse campo em exatamente `+1`; outros campos e a exclusão permanecem protegidos.
+
 ### `site/igreja`
 
 Este documento é editado em `admin-igreja.html` e controla os textos da página pública `igreja.html`. Se o documento ainda não existir, a página usa os textos padrão já presentes no HTML até que o primeiro salvamento seja realizado.

@@ -30,6 +30,17 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // O contador público só pode ser incrementado em exatamente uma unidade;
+    // nenhum outro campo ou documento institucional pode ser alterado anonimamente.
+    match /site/estatisticas {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['acessos'])
+        && request.resource.data.acessos == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acessos'])
+        && request.resource.data.acessos == resource.data.acessos + 1;
+      allow delete: if false;
+    }
+
     // Os perfis públicos das congregações também precisam ser legíveis sem login,
     // mas somente o administrador pode criar, editar ou remover registros.
     match /congregacoes/{document=**} {

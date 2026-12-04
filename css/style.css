@@ -700,6 +700,9 @@ body.agenda-dialog-open { overflow: hidden; }
   font-size: 0.82rem;
   color: rgba(255,255,255,0.45);
 }
+.footer-visitor-counter { display: inline-flex; align-items: center; gap: 6px; margin: 7px 0 0; color: rgba(255,255,255,.58); font-size: .74rem; }
+.footer-visitor-counter i { color: var(--gold); font-size: .7rem; }
+.footer-visitor-counter strong { color: rgba(255,255,255,.82); font-weight: 800; }
 .footer-team-access {
   margin-top: 6px;
   padding-top: 8px;
