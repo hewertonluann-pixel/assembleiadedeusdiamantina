@@ -129,9 +129,89 @@ function initPhotoDialog() {
   });
 }
 
+function initScrollbar(list) {
+  const scrollbar = document.querySelector('[data-obreiro-scrollbar]');
+  const track = scrollbar?.querySelector('[data-obreiro-scroll-track]');
+  const fill = scrollbar?.querySelector('[data-obreiro-scroll-fill]');
+  const thumb = scrollbar?.querySelector('[data-obreiro-scroll-thumb]');
+  const hints = scrollbar?.querySelector('[data-obreiro-scroll-hints]');
+  if (!scrollbar || !track || !fill || !thumb) return;
+
+  const maxScroll = () => Math.max(0, list.scrollWidth - list.clientWidth);
+  const sync = () => {
+    const max = maxScroll();
+    const progress = max ? Math.min(1, Math.max(0, list.scrollLeft / max)) : 0;
+    const position = progress * track.clientWidth;
+    thumb.style.left = `${position}px`;
+    fill.style.width = `${position}px`;
+    if (hints) hints.style.left = `${position}px`;
+    thumb.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+    scrollbar.hidden = max <= 1;
+  };
+  const moveToClientX = clientX => {
+    const rect = track.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    list.scrollLeft = progress * maxScroll();
+  };
+  const bindPointerControl = element => {
+    element.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      element.setPointerCapture?.(event.pointerId);
+      thumb.classList.add('is-dragging');
+      moveToClientX(event.clientX);
+      const move = moveEvent => moveToClientX(moveEvent.clientX);
+      const stop = stopEvent => {
+        element.releasePointerCapture?.(stopEvent.pointerId);
+        element.removeEventListener('pointermove', move);
+        element.removeEventListener('pointerup', stop);
+        element.removeEventListener('pointercancel', stop);
+        thumb.classList.remove('is-dragging');
+      };
+      element.addEventListener('pointermove', move);
+      element.addEventListener('pointerup', stop);
+      element.addEventListener('pointercancel', stop);
+    });
+  };
+  bindPointerControl(track);
+  bindPointerControl(thumb);
+  thumb.addEventListener('keydown', event => {
+    const step = Math.max(80, list.clientWidth * .3);
+    if (event.key === 'ArrowRight') { list.scrollLeft += step; event.preventDefault(); }
+    if (event.key === 'ArrowLeft') { list.scrollLeft -= step; event.preventDefault(); }
+    if (event.key === 'Home') { list.scrollLeft = 0; event.preventDefault(); }
+    if (event.key === 'End') { list.scrollLeft = maxScroll(); event.preventDefault(); }
+  });
+  let dragging = false;
+  let startX = 0;
+  let startScroll = 0;
+  list.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.target.closest('button')) return;
+    dragging = true;
+    startX = event.clientX;
+    startScroll = list.scrollLeft;
+    list.classList.add('is-dragging');
+  });
+  window.addEventListener('pointermove', event => {
+    if (!dragging) return;
+    const delta = event.clientX - startX;
+    if (Math.abs(delta) > 4) list.dataset.dragged = 'true';
+    list.scrollLeft = startScroll - delta;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    list.classList.remove('is-dragging');
+    if (list.dataset.dragged === 'true') window.setTimeout(() => { delete list.dataset.dragged; }, 0);
+  });
+  list.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+}
+
 function initInteractions(list) {
   initPhotoDialog();
   list.addEventListener('click', event => {
+    if (list.dataset.dragged === 'true') { delete list.dataset.dragged; return; }
     const card = event.target.closest('.corpo-obreiros__card');
     if (!card) return;
     if (card.classList.contains('is-active') && cardHasPhoto(card)) openPhotoDialog(card);
@@ -223,6 +303,7 @@ async function loadCorpoObreiros() {
     if (!obreiros.length) return;
 
     renderObreiros(list, obreiros);
+    initScrollbar(list);
     initInteractions(list);
     if (hasPresident) section.dataset.hasPresident = 'true';
   } catch (error) {
