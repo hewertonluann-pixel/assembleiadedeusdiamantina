@@ -592,6 +592,9 @@
         const snap = await getDoc(doc(db, 'site', 'home'));
         const d = snap.data();
         homeCultosTicker = Array.isArray(d?.cultos) ? d.cultos : [];
+        infoTickerEnabled = d?.tarjaAvisosAtiva !== false;
+        infoTickerShowCultos = d?.tarjaMostrarCultos !== false;
+        infoTickerShowAgenda = d?.tarjaMostrarAgenda !== false;
         tickerCustomMessages = Array.isArray(d?.avisosTarjaPersonalizados)
           ? d.avisosTarjaPersonalizados.map(message => String(message || '').trim()).filter(Boolean).slice(0, 12)
           : [];
@@ -640,6 +643,9 @@
     let tickerAgendaEvents = [];
     let tickerCongregations = [];
     let tickerCustomMessages = [];
+    let infoTickerEnabled = true;
+    let infoTickerShowCultos = true;
+    let infoTickerShowAgenda = true;
     let infoTickerUserPaused = false;
     let infoTickerDismissed = false;
     function parseAgendaDate(value) {
@@ -823,12 +829,14 @@
           });
         }
       });
-      recurring.push(...tickerSedeFallbackItems(sedeHasSchedule));
-      const automaticItems = [...tickerAgendaItems(), ...recurring.sort((a, b) => a.sortAt - b.sortAt).slice(0, INFO_TICKER_MAX_SCHEDULES)]
-        .sort((a, b) => a.sortAt - b.sortAt);
+      if (infoTickerShowCultos) recurring.push(...tickerSedeFallbackItems(sedeHasSchedule));
+      const automaticItems = [
+        ...(infoTickerShowAgenda ? tickerAgendaItems() : []),
+        ...(infoTickerShowCultos ? recurring.sort((a, b) => a.sortAt - b.sortAt).slice(0, INFO_TICKER_MAX_SCHEDULES) : [])
+      ].sort((a, b) => a.sortAt - b.sortAt);
       const items = [...automaticItems, ...tickerCustomMessages.map(text => ({ kind: 'custom', text }))];
 
-      if (infoTickerDismissed || !items.length) {
+      if (!infoTickerEnabled || infoTickerDismissed || !items.length) {
         ticker.hidden = true;
         header.classList.remove('has-info-ticker');
         track.innerHTML = '';
@@ -841,7 +849,7 @@
       track.innerHTML = `<div class="info-ticker__sequence">${sequence}</div><div class="info-ticker__sequence" aria-hidden="true">${sequence}</div>`;
       ticker.hidden = false;
       header.classList.add('has-info-ticker');
-      ticker.setAttribute('aria-label', `Agenda e programação semanal: ${items.length} avisos`);
+      ticker.setAttribute('aria-label', `Avisos da igreja: ${items.length} mensagens`);
       if (live) live.textContent = `Programação atualizada. ${items.map(item => item.text).join('. ')}`;
       updateInfoTickerToggle(button, ticker);
       updateInfoTickerHeaderOffset();
