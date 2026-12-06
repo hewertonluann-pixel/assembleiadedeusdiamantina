@@ -214,17 +214,22 @@
   .dirigente-historia-layout {
     display: grid;
     width: min(1140px, calc(100% - 48px));
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-    gap: clamp(28px, 4vw, 48px);
+    grid-template-columns: minmax(380px, 0.95fr) minmax(0, 1.35fr);
+    gap: clamp(24px, 3vw, 40px);
     align-items: start;
     margin: 0 auto;
   }
-  .dirigente-historia-layout > .dirigente-section { padding: 64px 24px; background: #fff; }
-  .dirigente-historia-layout > .historia-section { padding: 64px 28px; background: var(--light); }
+  .dirigente-historia-layout > .dirigente-section,
+  .dirigente-historia-layout > .historia-section { border-radius: 20px; }
+  .dirigente-historia-layout > .dirigente-section { padding: 56px 24px; background: #fff; }
+  .dirigente-historia-layout > .historia-section { padding: 56px 32px; background: var(--light); }
   .dirigente-historia-layout > .dirigente-section > .container,
   .dirigente-historia-layout > .historia-section > .container { width: 100%; max-width: none; margin: 0; padding: 0; }
-  .dirigente-historia-layout .dirigente-grid { display: flex; flex-direction: column; align-items: stretch; gap: 28px; }
-  .dirigente-historia-layout .dirigente-foto-wrap { width: 100%; max-width: none; margin: 0; }
+  .dirigente-historia-layout .dirigente-grid { display: grid; grid-template-columns: minmax(150px, 0.78fr) minmax(0, 1fr); align-items: center; gap: clamp(18px, 2vw, 24px); }
+  .dirigente-historia-layout .dirigente-foto-wrap { width: 100%; max-width: 180px; margin: 0 auto; }
+  .dirigente-historia-layout .dirigente-info { min-width: 0; }
+  .dirigente-historia-layout .dirigente-nome { font-size: clamp(1.35rem, 1.8vw, 1.65rem); line-height: 1.2; overflow-wrap: anywhere; }
+  .dirigente-historia-layout .dirigente-bio { font-size: 0.94rem; line-height: 1.7; margin-bottom: 20px; }
   .dirigente-historia-layout .historia-inner { max-width: none; margin: 0; }
   .dirigente-historia-layout.is-history-only #historia-section { grid-column: 1 / -1; }
 
@@ -242,10 +247,14 @@
     .footer-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 900px) {
-    .dirigente-historia-layout { width: min(680px, calc(100% - 48px)); grid-template-columns: 1fr; gap: 0; }
-    .dirigente-historia-layout > .dirigente-section { padding: 52px 24px; }
-    .dirigente-historia-layout > .historia-section { padding: 52px 24px; }
-    .dirigente-historia-layout .dirigente-foto-wrap { max-width: 260px; margin: 0 auto 8px; }
+    .dirigente-historia-layout { width: min(680px, calc(100% - 48px)); grid-template-columns: 1fr; gap: 16px; }
+    .dirigente-historia-layout > .dirigente-section { padding: 44px 24px; }
+    .dirigente-historia-layout > .historia-section { padding: 48px 24px; }
+    .dirigente-historia-layout .dirigente-grid { grid-template-columns: 1fr; gap: 28px; }
+    .dirigente-historia-layout .dirigente-foto-wrap { max-width: 220px; margin: 0 auto; }
+    .dirigente-historia-layout .dirigente-info { text-align: center; }
+    .dirigente-historia-layout .dirigente-contato { justify-content: center; }
+    .dirigente-historia-layout .dirigente-nome { font-size: clamp(1.5rem, 6vw, 1.8rem); }
     .dirigente-historia-layout.is-history-only #historia-section { grid-column: auto; }
   }
   @media (max-width: 700px) {
