@@ -211,6 +211,23 @@
   .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
   .fade-in.visible { opacity: 1; transform: none; }
 
+  .dirigente-historia-layout {
+    display: grid;
+    width: min(1140px, calc(100% - 48px));
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 48px);
+    align-items: start;
+    margin: 0 auto;
+  }
+  .dirigente-historia-layout > .dirigente-section { padding: 64px 24px; background: #fff; }
+  .dirigente-historia-layout > .historia-section { padding: 64px 28px; background: var(--light); }
+  .dirigente-historia-layout > .dirigente-section > .container,
+  .dirigente-historia-layout > .historia-section > .container { width: 100%; max-width: none; margin: 0; padding: 0; }
+  .dirigente-historia-layout .dirigente-grid { display: flex; flex-direction: column; align-items: stretch; gap: 28px; }
+  .dirigente-historia-layout .dirigente-foto-wrap { width: 100%; max-width: none; margin: 0; }
+  .dirigente-historia-layout .historia-inner { max-width: none; margin: 0; }
+  .dirigente-historia-layout.is-history-only #historia-section { grid-column: 1 / -1; }
+
   @media (max-width: 960px) { .dirigente-grid { grid-template-columns: 260px 1fr; gap: 40px; } .footer-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 768px) {
     .nav { display: none; position: absolute; top: 72px; left: 0; right: 0; background: #fff; padding: 16px 24px 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
@@ -223,6 +240,13 @@
     .galeria-grid { grid-template-columns: repeat(2, 1fr); }
     .galeria-item:first-child { grid-column: span 2; grid-row: span 1; }
     .footer-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .dirigente-historia-layout { width: min(680px, calc(100% - 48px)); grid-template-columns: 1fr; gap: 0; }
+    .dirigente-historia-layout > .dirigente-section { padding: 52px 24px; }
+    .dirigente-historia-layout > .historia-section { padding: 52px 24px; }
+    .dirigente-historia-layout .dirigente-foto-wrap { max-width: 260px; margin: 0 auto 8px; }
+    .dirigente-historia-layout.is-history-only #historia-section { grid-column: auto; }
   }
   @media (max-width: 700px) {
     .cong-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -306,6 +330,7 @@
     </div>
   </section>
 
+  <div class="dirigente-historia-layout">
   <section class="dirigente-section fade-in" id="dirigente-section">
     <div class="container">
       <div class="dirigente-grid">
@@ -346,6 +371,7 @@
       </div>
     </div>
   </section>
+  </div>
 
   <section class="info-section fade-in">
     <div class="container">
@@ -654,8 +680,10 @@ async function carregarPerfil(id) {
       setText('dirigente-nome', nomeDirigente);
       setText('info-dirigente', nomeDirigente);
       document.getElementById('dirigente-section').style.display = '';
+      document.querySelector('.dirigente-historia-layout')?.classList.remove('is-history-only');
     } else {
       document.getElementById('dirigente-section').style.display = 'none';
+      document.querySelector('.dirigente-historia-layout')?.classList.add('is-history-only');
     }
 
     if (fotoDirigente) {
