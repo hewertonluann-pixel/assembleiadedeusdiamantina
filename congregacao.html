@@ -115,7 +115,6 @@
   .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.5rem); color: var(--primary); margin-bottom: 16px; line-height: 1.2; }
   .dirigente-nome { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary); margin-bottom: 8px; }
   .dirigente-bio { color: var(--gray); font-size: 1rem; line-height: 1.8; margin-bottom: 28px; }
-  .dirigente-contato { display: flex; flex-wrap: wrap; gap: 12px; }
 
   .historia-section { padding: 90px 0; background: var(--light); }
   .historia-inner { max-width: 820px; margin: 0 auto; }
@@ -229,7 +228,7 @@
   .dirigente-historia-layout .dirigente-foto-wrap { width: 100%; max-width: 180px; margin: 0 auto; }
   .dirigente-historia-layout .dirigente-info { min-width: 0; }
   .dirigente-historia-layout .dirigente-nome { font-size: clamp(1.35rem, 1.8vw, 1.65rem); line-height: 1.2; overflow-wrap: anywhere; }
-  .dirigente-historia-layout .dirigente-bio { font-size: 0.94rem; line-height: 1.7; margin-bottom: 20px; }
+  .dirigente-historia-layout .dirigente-bio { font-size: 0.94rem; line-height: 1.7; margin-bottom: 0; }
   .dirigente-historia-layout .historia-inner { max-width: none; margin: 0; }
   .dirigente-historia-layout.is-history-only #historia-section { grid-column: 1 / -1; }
 
@@ -253,7 +252,6 @@
     .dirigente-historia-layout .dirigente-grid { grid-template-columns: 1fr; gap: 28px; }
     .dirigente-historia-layout .dirigente-foto-wrap { max-width: 220px; margin: 0 auto; }
     .dirigente-historia-layout .dirigente-info { text-align: center; }
-    .dirigente-historia-layout .dirigente-contato { justify-content: center; }
     .dirigente-historia-layout .dirigente-nome { font-size: clamp(1.5rem, 6vw, 1.8rem); }
     .dirigente-historia-layout.is-history-only #historia-section { grid-column: auto; }
   }
@@ -353,11 +351,6 @@
           <span class="section-tag">Liderança</span>
           <h2 class="dirigente-nome" id="dirigente-nome">—</h2>
           <p class="dirigente-bio" id="dirigente-bio">Responsável por esta congregação.</p>
-          <div class="dirigente-contato">
-            <a href="congregacoes.html" class="btn btn-outline-dark">
-              <i class="fas fa-arrow-left"></i> Voltar
-            </a>
-          </div>
         </div>
       </div>
     </div>
