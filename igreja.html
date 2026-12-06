@@ -69,7 +69,7 @@
     <section class="sobre igreja-sobre" aria-labelledby="igreja-sobre-title">
       <div class="container sobre-grid">
         <div class="sobre-img igreja-sobre__image">
-          <img id="site-igreja" src="img/igreja.jpg" alt="Igreja Assembleia de Deus Diamantina" onerror="this.style.display='none'" />
+          <img id="site-igreja" src="img/igreja.jpg" alt="Igreja Assembleia de Deus Diamantina" onload="this.style.removeProperty('display');this.hidden=false;document.getElementById('site-igreja-placeholder').hidden=true" onerror="this.style.display='none';document.getElementById('site-igreja-placeholder').hidden=false" />
           <div class="sobre-img-placeholder" id="site-igreja-placeholder" hidden aria-hidden="true"><i class="fas fa-church"></i></div>
         </div>
         <div class="sobre-texto">
@@ -280,11 +280,15 @@
         if (imagensSnap.exists()) {
           const imagens = imagensSnap.data();
           if (window.setSiteFavicon) window.setSiteFavicon(imagens.favicon, imagens.favicon192);
-          const logo = document.getElementById('site-logo');
-          if (logo && imagens.logo) logo.src = imagens.logo;
-          const igreja = document.getElementById('site-igreja');
-          if (igreja && imagens.igreja) igreja.src = imagens.igreja;
+        const logo = document.getElementById('site-logo');
+        if (logo && imagens.logo) logo.src = imagens.logo;
+        const igreja = document.getElementById('site-igreja');
+        if (igreja && imagens.igreja) {
+          igreja.style.removeProperty('display');
+          igreja.hidden = false;
+          igreja.src = imagens.igreja;
         }
+      }
 
         const contatoSnap = await getDoc(doc(db, 'site', 'contato'));
         if (contatoSnap.exists()) {
