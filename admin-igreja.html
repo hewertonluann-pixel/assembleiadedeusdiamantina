@@ -11,7 +11,7 @@
   <link id="site-favicon" rel="icon" type="image/svg+xml" href="favicon.svg" />
   <script src="js/favicon.js"></script>
   <link rel="stylesheet" href="css/admin-ministerio.css?v=2" />
-  <link rel="stylesheet" href="css/admin-igreja.css?v=1" />
+  <link rel="stylesheet" href="css/admin-igreja.css?v=2" />
 </head>
 <body>
   <div id="login-screen">
@@ -72,7 +72,23 @@
                   <div class="form-group"><label class="form-label" for="cultos-button">Botão de cultos</label><input class="form-input" id="cultos-button" type="text" /></div>
                   <div class="form-group"><label class="form-label" for="congregacoes-button">Botão de congregações</label><input class="form-input" id="congregacoes-button" type="text" /></div>
                 </div></div>
-                <div class="form-section igreja-image-note"><h3><i class="fas fa-image"></i> Foto da igreja</h3><p>A foto principal desta página continua sendo gerenciada em <strong>Imagens do Site</strong>, no painel principal.</p><a class="admin-btn admin-btn--ghost" href="admin.html"><i class="fas fa-images"></i> Abrir Imagens do Site</a></div>
+                <div class="form-section igreja-image-note">
+                  <h3><i class="fas fa-image"></i> Foto principal da página</h3>
+                  <p>Escolha uma foto para exibir na página pública <strong>A Igreja</strong>. O envio atualiza a imagem publicada sem alterar os textos do formulário.</p>
+                  <div class="igreja-photo-editor">
+                    <div class="igreja-photo-preview" aria-live="polite">
+                      <img id="igreja-photo-preview-image" alt="Prévia da foto principal da igreja" hidden />
+                      <div id="igreja-photo-empty" class="igreja-photo-empty"><i class="fas fa-church" aria-hidden="true"></i><span>Sem prévia disponível</span></div>
+                    </div>
+                    <div class="igreja-photo-controls">
+                      <label class="form-label" for="igreja-photo-file">Selecionar foto</label>
+                      <input class="form-input" id="igreja-photo-file" type="file" accept="image/jpeg,image/png,image/webp" />
+                      <p class="form-help" id="igreja-photo-status">Formatos aceitos: JPG, PNG ou WebP. Tamanho máximo: 10 MB.</p>
+                      <button class="admin-btn admin-btn--gold" id="igreja-photo-upload" type="button" disabled><i class="fas fa-upload" aria-hidden="true"></i> Enviar foto</button>
+                      <div class="admin-progress igreja-photo-progress" id="igreja-photo-progress" role="progressbar" aria-label="Progresso do envio da foto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span id="igreja-photo-progress-fill"></span></div>
+                    </div>
+                  </div>
+                </div>
                 <div class="form-actions"><button class="admin-btn admin-btn--gold" type="submit"><i class="fas fa-save"></i> Salvar alterações</button></div>
               </form>
               <div class="admin-spinner" id="form-loading"></div>
@@ -89,9 +105,10 @@
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, signInWithRedirect, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
     import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+    import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
 
     const firebaseConfig = { apiKey: 'AIzaSyBtMB9qs34H8qMjaA_XavJdrUSpOASYBos', authDomain: 'ad-diamantina.firebaseapp.com', projectId: 'ad-diamantina', storageBucket: 'ad-diamantina.firebasestorage.app', messagingSenderId: '430449368435', appId: '1:430449368435:web:c2d94116f9761fd4c87906' };
-    const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app); const PRIMARY_ADMIN_EMAIL = 'hewertonluann@gmail.com';
+    const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app); const storage = getStorage(app); const PRIMARY_ADMIN_EMAIL = 'hewertonluann@gmail.com';
     const defaults = { heroBadge: 'Conheça nossa história', heroTitle: 'A Igreja', heroDescription: 'Conheça os fundamentos que orientam a Assembleia de Deus Ministério de Diamantina.', aboutBadge: 'Nossa identidade', aboutTitle: 'Uma comunidade de fé, amor e esperança', aboutParagraph1: 'A Assembleia de Deus Ministério de Diamantina foi fundada em 07 de julho de 2009, com o propósito de proclamar o evangelho de Jesus Cristo no coração de Diamantina e região.', aboutParagraph2: 'Sob a liderança do Pr. Airton Vitorino da Silva, nossa igreja cresce em fé, servindo à comunidade com amor, palavra e oração.', missionTitle: 'Missão', missionText: 'Pregar o Evangelho e fazer discípulos de Jesus Cristo.', visionTitle: 'Visão', visionText: 'Ser uma igreja que transforma vidas e impacta Diamantina.', valuesTitle: 'Valores', valuesText: 'Fé, família, comunhão e serviço ao próximo.', inviteBadge: 'Faça parte', inviteTitle: 'Caminhe conosco', inviteText: 'Encontre um horário de culto, conheça nossas congregações e acompanhe a programação do Ministério de Diamantina.', cultosButton: 'Ver cultos', congregacoesButton: 'Ver congregações' };
     const fieldMap = { heroBadge: 'hero-badge', heroTitle: 'hero-title', heroDescription: 'hero-description', aboutBadge: 'about-badge', aboutTitle: 'about-title', aboutParagraph1: 'about-paragraph1', aboutParagraph2: 'about-paragraph2', missionTitle: 'mission-title', missionText: 'mission-text', visionTitle: 'vision-title', visionText: 'vision-text', valuesTitle: 'values-title', valuesText: 'values-text', inviteBadge: 'invite-badge', inviteTitle: 'invite-title', inviteText: 'invite-text', cultosButton: 'cultos-button', congregacoesButton: 'congregacoes-button' };
     const $ = id => document.getElementById(id);
@@ -106,10 +123,86 @@
     $('igreja-form').addEventListener('submit', saveData); $('save-top-btn').addEventListener('click', () => $('igreja-form').requestSubmit()); $('reset-btn').addEventListener('click', () => { if (window.confirm('Restaurar os textos padrão no formulário? Será necessário salvar para publicar.')) applyData(defaults); });
     Object.values(fieldMap).forEach(id => $(id).addEventListener('input', updatePreview));
     $('theme-toggle').addEventListener('click', () => { const html = document.documentElement; const light = html.dataset.theme !== 'light'; html.dataset.theme = light ? 'light' : 'dark'; $('theme-toggle').innerHTML = `<i class="fas fa-${light ? 'moon' : 'sun'}"></i>`; });
+    let churchPhotoSelectedFile = null;
+    let churchPhotoPreviewObjectUrl = '';
+    const CHURCH_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    const CHURCH_PHOTO_MAX_SIZE = 10 * 1024 * 1024;
+    function setChurchPhotoPreview(url) {
+      if (churchPhotoPreviewObjectUrl && churchPhotoPreviewObjectUrl !== url) URL.revokeObjectURL(churchPhotoPreviewObjectUrl);
+      churchPhotoPreviewObjectUrl = url?.startsWith('blob:') ? url : '';
+      const image = $('igreja-photo-preview-image');
+      const empty = $('igreja-photo-empty');
+      image.hidden = true;
+      empty.hidden = false;
+      image.onload = () => { image.hidden = false; empty.hidden = true; };
+      image.onerror = () => { image.hidden = true; empty.hidden = false; };
+      if (url) image.src = url;
+    }
+    async function loadChurchPhoto() {
+      $('igreja-photo-status').textContent = 'Carregando foto atual…';
+      try {
+        const snap = await getDoc(doc(db, 'site', 'imagens'));
+        const savedUrl = snap.data()?.igreja || '';
+        setChurchPhotoPreview(savedUrl || 'img/igreja.jpg');
+        $('igreja-photo-status').textContent = savedUrl ? 'Esta é a foto publicada na página A Igreja.' : 'Nenhuma foto personalizada salva; exibindo a imagem padrão do site.';
+      } catch (error) {
+        console.warn('Não foi possível carregar a foto da igreja:', error);
+        setChurchPhotoPreview('img/igreja.jpg');
+        $('igreja-photo-status').textContent = 'Não foi possível carregar a foto atual. Você ainda pode selecionar e enviar outra imagem.';
+      }
+    }
+    $('igreja-photo-file').addEventListener('change', event => {
+      const file = event.currentTarget.files?.[0];
+      const button = $('igreja-photo-upload');
+      if (!file) { churchPhotoSelectedFile = null; button.disabled = true; return; }
+      if (!CHURCH_PHOTO_TYPES.includes(file.type) || file.size > CHURCH_PHOTO_MAX_SIZE) {
+        churchPhotoSelectedFile = null; button.disabled = true; event.currentTarget.value = '';
+        toast('Selecione uma imagem JPG, PNG ou WebP de até 10 MB.', 'error');
+        return;
+      }
+      churchPhotoSelectedFile = file;
+      setChurchPhotoPreview(URL.createObjectURL(file));
+      $('igreja-photo-status').textContent = 'Prévia da nova foto. Clique em “Enviar foto” para publicar.';
+      button.disabled = false;
+    });
+    $('igreja-photo-upload').addEventListener('click', async () => {
+      const file = churchPhotoSelectedFile;
+      if (!file) return;
+      const button = $('igreja-photo-upload');
+      const input = $('igreja-photo-file');
+      const progress = $('igreja-photo-progress');
+      const fill = $('igreja-photo-progress-fill');
+      button.disabled = true; input.disabled = true; progress.hidden = false; fill.style.width = '0%'; progress.setAttribute('aria-valuenow', '0');
+      $('igreja-photo-status').textContent = 'Enviando foto…';
+      try {
+        const task = uploadBytesResumable(storageRef(storage, 'img/igreja.jpg'), file, { contentType: file.type, cacheControl: 'no-cache' });
+        await new Promise((resolve, reject) => task.on('state_changed', snapshot => {
+          const percent = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+          fill.style.width = `${percent}%`; progress.setAttribute('aria-valuenow', String(percent));
+        }, reject, resolve));
+        const versionedUrl = new URL(await getDownloadURL(task.snapshot.ref));
+        versionedUrl.searchParams.set('v', String(Date.now()));
+        const photoUrl = versionedUrl.toString();
+        await setDoc(doc(db, 'site', 'imagens'), { igreja: photoUrl }, { merge: true });
+        churchPhotoSelectedFile = null; input.value = '';
+        setChurchPhotoPreview(photoUrl);
+        $('igreja-photo-status').textContent = 'Foto enviada e publicada na página A Igreja.';
+        fill.style.width = '100%'; progress.setAttribute('aria-valuenow', '100');
+        toast('Foto da igreja enviada e publicada com sucesso.', 'success');
+        setTimeout(() => { progress.hidden = true; fill.style.width = '0%'; }, 1800);
+      } catch (error) {
+        console.error('Erro ao enviar a foto da igreja:', error);
+        $('igreja-photo-status').textContent = 'Não foi possível enviar a foto. Tente novamente.';
+        progress.hidden = true;
+        toast(`Erro no envio da foto: ${error.message}`, 'error');
+      } finally {
+        input.disabled = false; button.disabled = !churchPhotoSelectedFile;
+      }
+    });
     $('login-form').addEventListener('submit', async event => { event.preventDefault(); $('login-error').classList.remove('show'); const email = $('login-email').value.trim(); const password = $('login-password').value; if (!email || !password) { showLoginError('Informe o e-mail e a senha para entrar.'); return; } try { await signInWithEmailAndPassword(auth, email, password); } catch (error) { showLoginError(error.code === 'auth/invalid-credential' ? 'E-mail ou senha incorretos.' : `Erro: ${error.message}`); } });
     $('google-btn').addEventListener('click', async () => { $('login-error').classList.remove('show'); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (error) { if (error.code === 'auth/popup-closed-by-user') return; if (error.code === 'auth/popup-blocked') { try { await signInWithRedirect(auth, new GoogleAuthProvider()); return; } catch (redirectError) { error = redirectError; } } showLoginError(error.code === 'auth/unauthorized-domain' ? 'Este domínio ainda não está autorizado no Firebase Authentication.' : `Erro Google: ${error.message}`); } });
     $('logout-btn').addEventListener('click', () => signOut(auth));
-    onAuthStateChanged(auth, async user => { if (!user) { $('app-shell').hidden = true; $('login-screen').hidden = false; return; } const access = await checkPanelAccess(user); if (!access.allowed) { await signOut(auth); $('login-screen').hidden = false; showLoginError(access.message); return; } $('login-screen').hidden = true; $('app-shell').hidden = false; await loadData(); });
+    onAuthStateChanged(auth, async user => { if (!user) { $('app-shell').hidden = true; $('login-screen').hidden = false; return; } const access = await checkPanelAccess(user); if (!access.allowed) { await signOut(auth); $('login-screen').hidden = false; showLoginError(access.message); return; } $('login-screen').hidden = true; $('app-shell').hidden = false; await Promise.all([loadData(), loadChurchPhoto()]); });
   </script>
 </body>
 </html>
