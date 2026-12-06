@@ -112,6 +112,9 @@ ul { list-style: none; }
 .hero {
   min-height: 100vh;
   background: linear-gradient(135deg, #0f1f5c 0%, #1A3A8F 50%, #2d5ac8 100%);
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
   position: relative;
   display: flex; align-items: center;
   padding-top: 80px;
