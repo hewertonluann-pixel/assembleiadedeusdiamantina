@@ -126,7 +126,8 @@
 
 .corpo-obreiros__card:hover,
 .corpo-obreiros__card:focus-visible,
-.corpo-obreiros__card.is-active {
+.corpo-obreiros__card.is-active,
+.corpo-obreiros__card.is-scrub-selected {
   z-index: 5;
   transform: translateY(-16px) rotate(0deg) scale(1.035);
   box-shadow: 0 20px 32px rgba(16,43,104,.25);
@@ -165,7 +166,8 @@
 
 .corpo-obreiros__card:hover .corpo-obreiros__photo img,
 .corpo-obreiros__card:focus-visible .corpo-obreiros__photo img,
-.corpo-obreiros__card.is-active .corpo-obreiros__photo img {
+.corpo-obreiros__card.is-active .corpo-obreiros__photo img,
+.corpo-obreiros__card.is-scrub-selected .corpo-obreiros__photo img {
   filter: saturate(1.05);
   transform: scale(1.06);
 }
@@ -217,7 +219,8 @@
 
 .corpo-obreiros__card:hover .corpo-obreiros__info,
 .corpo-obreiros__card:focus-visible .corpo-obreiros__info,
-.corpo-obreiros__card.is-active .corpo-obreiros__info {
+.corpo-obreiros__card.is-active .corpo-obreiros__info,
+.corpo-obreiros__card.is-scrub-selected .corpo-obreiros__info {
   opacity: 1;
   transform: translateY(0);
 }

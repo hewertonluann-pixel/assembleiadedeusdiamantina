@@ -146,6 +146,24 @@ function initScrollbar(list) {
   const hints = scrollbar?.querySelector('[data-obreiro-scroll-hints]');
   if (!scrollbar || !track || !fill || !thumb) return;
 
+  let scrubSelectedCard = null;
+  const clearScrubSelection = () => {
+    scrubSelectedCard?.classList.remove('is-scrub-selected');
+    scrubSelectedCard = null;
+  };
+  const updateScrubSelection = () => {
+    if (!thumb.classList.contains('is-dragging')) { clearScrubSelection(); return; }
+    const thumbRect = thumb.getBoundingClientRect();
+    const railRect = list.getBoundingClientRect();
+    if (!railRect.width || !railRect.height) { clearScrubSelection(); return; }
+    const hit = document.elementFromPoint?.(thumbRect.left + thumbRect.width / 2, railRect.top + railRect.height / 2);
+    const candidate = hit?.closest?.('.corpo-obreiros__card');
+    const selected = candidate && list.contains(candidate) ? candidate : null;
+    if (selected === scrubSelectedCard) return;
+    scrubSelectedCard?.classList.remove('is-scrub-selected');
+    scrubSelectedCard = selected;
+    scrubSelectedCard?.classList.add('is-scrub-selected');
+  };
   const maxScroll = () => Math.max(0, list.scrollWidth - list.clientWidth);
   const thumbRange = () => Math.max(0, track.clientWidth - thumb.offsetWidth);
   const scrollBehavior = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -161,6 +179,7 @@ function initScrollbar(list) {
       scrollbar.hidden = true;
       thumb.setAttribute('aria-valuenow', '0');
       thumb.setAttribute('aria-valuetext', '0% da lista');
+      updateScrubSelection();
       return;
     }
     scrollbar.hidden = false;
@@ -173,6 +192,7 @@ function initScrollbar(list) {
     if (hints) hints.style.left = `${position + thumb.offsetWidth / 2}px`;
     thumb.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
     thumb.setAttribute('aria-valuetext', `${Math.round(progress * 100)}% da lista`);
+    updateScrubSelection();
   };
   const moveToClientX = (clientX, behavior = 'auto') => {
     const rect = track.getBoundingClientRect();
@@ -193,12 +213,14 @@ function initScrollbar(list) {
     thumb.setPointerCapture?.(event.pointerId);
     scrollbar.classList.add('has-interacted');
     thumb.classList.add('is-dragging');
+    sync();
     const startX = event.clientX;
     const startProgress = maxScroll() ? list.scrollLeft / maxScroll() : 0;
     const range = thumbRange();
     const move = moveEvent => {
       const progress = range ? startProgress + (moveEvent.clientX - startX) / range : 0;
       list.scrollTo({ left: Math.min(1, Math.max(0, progress)) * maxScroll(), behavior: 'auto' });
+      sync();
     };
     const stop = stopEvent => {
       if (thumb.hasPointerCapture?.(stopEvent.pointerId)) thumb.releasePointerCapture(stopEvent.pointerId);
@@ -206,6 +228,7 @@ function initScrollbar(list) {
       thumb.removeEventListener('pointerup', stop);
       thumb.removeEventListener('pointercancel', stop);
       thumb.classList.remove('is-dragging');
+      clearScrubSelection();
     };
     thumb.addEventListener('pointermove', move);
     thumb.addEventListener('pointerup', stop);
