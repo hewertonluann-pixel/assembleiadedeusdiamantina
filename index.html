@@ -911,15 +911,17 @@
       return `<a class="agenda-card__congregation" href="${escapeHtml(href)}" aria-label="Ver página da congregação ${escapeHtml(label)}"><i class="fas fa-church" aria-hidden="true"></i>Congregação: ${escapeHtml(label)}</a>`;
     }
     function agendaCongregacaoAddress(ev) {
-      const customAddress = String(ev?.localPersonalizado ? ev?.local : '').trim();
-      if (customAddress) return customAddress;
       const id = String(ev?.congregacaoId || '').trim();
       const congregacao = agendaCongregacoes.get(id) || {};
       const address = [congregacao.endereco, congregacao.cidade]
         .map(value => String(value || '').trim())
         .filter(Boolean)
         .join(', ');
-      return address || String(ev?.local || '').trim();
+      const savedAddress = String(ev?.local || '').trim();
+      const hasPersonalizedFlag = Object.prototype.hasOwnProperty.call(ev || {}, 'localPersonalizado');
+      const isPersonalized = Boolean(savedAddress) && (ev?.localPersonalizado === true
+        || (!hasPersonalizedFlag && Boolean(id && address && savedAddress !== address)));
+      return isPersonalized ? savedAddress : address || savedAddress;
     }
     function updateAgendaPosterNavigation() {
       const previousButton = document.getElementById('agenda-poster-prev');

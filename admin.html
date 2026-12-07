@@ -1759,9 +1759,18 @@ function congregacaoEndereco(congregacao){
   if(!congregacao)return '';
   return [congregacao.endereco,congregacao.cidade].map(value=>String(value||'').trim()).filter(Boolean).join(', ');
 }
+function eventoEnderecoPersonalizado(ev,congregacao){
+  const enderecoSalvo=String(ev?.local||'').trim();
+  if(!enderecoSalvo)return false;
+  if(ev?.localPersonalizado===true)return true;
+  if(Object.prototype.hasOwnProperty.call(ev||{},'localPersonalizado'))return false;
+  const enderecoCongregacao=congregacaoEndereco(congregacao);
+  return Boolean(ev?.congregacaoId&&enderecoCongregacao&&enderecoSalvo!==enderecoCongregacao);
+}
 function eventoEndereco(ev){
-  if(ev?.congregacaoId&&!ev?.localPersonalizado){
-    return congregacaoEndereco(congsData.find(item=>item.id===ev.congregacaoId)||{})||String(ev?.local||'').trim();
+  const congregacao=congsData.find(item=>item.id===ev?.congregacaoId)||{};
+  if(ev?.congregacaoId&&!eventoEnderecoPersonalizado(ev,congregacao)){
+    return congregacaoEndereco(congregacao)||String(ev?.local||'').trim();
   }
   return String(ev?.local||'').trim();
 }
@@ -1794,7 +1803,7 @@ function openEventoModal(ev=null,idx=-1){
   const congregacao=congsData.find(item=>item.id===(ev?.congregacaoId||''))||null;
   const enderecoCongregacao=congregacaoEndereco(congregacao);
   const enderecoSalvo=String(ev?.local||'').trim();
-  const localPersonalizado=Boolean(ev?.localPersonalizado)||(Boolean(ev?.congregacaoId&&enderecoSalvo&&enderecoCongregacao&&enderecoSalvo!==enderecoCongregacao));
+  const localPersonalizado=eventoEnderecoPersonalizado(ev,congregacao);
   document.getElementById('ev-local-custom').checked=localPersonalizado;
   document.getElementById('ev-local').value=localPersonalizado?enderecoSalvo:(enderecoCongregacao||enderecoSalvo);
   updateEventoEnderecoField();
