@@ -229,13 +229,20 @@ Cada documento representa uma unidade da Assembleia de Deus. O campo `nome` é m
   "foto": "https://link-para-imagem.jpg",
   "badge": "Pedra Grande",
   "maps": "Rua das Flores 45 Diamantina MG",
-  "ordem": 1
+  "ordem": 1,
+  "dirigentes": [
+    { "nome": "João da Silva", "cargo": "Pr. Presidente", "fotoUrl": "https://..." },
+    { "nome": "Maria da Silva", "cargo": "Dirigente", "fotoUrl": "https://..." }
+  ],
+  "dirigente": "João da Silva",
+  "fotoDirigente": "https://..."
 }
 ```
 
 **Campo `maps`**: use o endereço completo para busca no Google Maps, ou o embed URL.
 **Campo `ordem`**: número inteiro para definir a ordem de exibição dos cards.
 **Campo `foto`**: URL de uma imagem da congregação. Se omitido, usa imagem automática.
+**Campo `dirigentes`**: lista opcional de pessoas com `nome`, rótulo/cargo editável em `cargo` e foto individual em `fotoUrl`. As fotos enviadas pelo painel ficam no Storage em `congregacoes/{id}/dirigentes/`. Os campos antigos `dirigente` e `fotoDirigente` continuam sendo gravados como aliases da primeira pessoa; documentos antigos sem `dirigentes` seguem sendo exibidos a partir desses campos.
 
 ### `site/contribuicao`
 ```json

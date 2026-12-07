@@ -173,6 +173,23 @@ a{color:inherit;text-decoration:none;}
 [data-theme="light"] .leadership-photo-preview{background:#f0ede8;}
 @media(max-width:700px){.leadership-admin-president{grid-template-columns:1fr;}.leadership-admin-upload{max-width:280px;}.leadership-admin-list-header{align-items:flex-start;flex-direction:column;}.obreiro-admin-row{grid-template-columns:1fr;}.obreiro-admin-photo{max-width:220px;}.leadership-photo-preview.compact{min-height:0;}.obreiro-order-toolbar{align-items:flex-start;flex-direction:column;}.obreiro-order-actions{align-self:flex-end;}}
 
+.cong-leadership-list{display:flex;flex-direction:column;gap:.85rem;}
+.cong-leader-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:1rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface2);}
+.cong-leader-photo-column{display:flex;flex-direction:column;gap:.55rem;min-width:0;}
+.cong-leader-photo-preview{display:flex;width:100%;aspect-ratio:4/5;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface3);color:var(--faint);}
+.cong-leader-photo-preview i{font-size:2rem;}
+.cong-leader-photo-preview img{width:100%;height:100%;object-fit:cover;}
+.cong-leader-photo-button{position:relative;justify-content:center;overflow:hidden;}
+.cong-leader-photo-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.cong-leader-photo-button:focus-within{outline:2px solid var(--primary);outline-offset:2px;}
+.cong-leader-content{display:flex;flex-direction:column;gap:.75rem;min-width:0;}
+.cong-leader-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem;}
+.cong-leader-fields{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.cong-leader-progress{height:5px;overflow:hidden;border-radius:999px;background:var(--surface3);}
+.cong-leader-progress-fill{height:100%;width:0;background:var(--primary);transition:width .15s ease;}
+.cong-leader-empty{padding:1rem;border:1px dashed var(--border);border-radius:var(--radius);color:var(--muted);font-size:.85rem;text-align:center;}
+@media(max-width:480px){.cong-leader-card{grid-template-columns:1fr;}.cong-leader-photo-column{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:start;}.cong-leader-photo-preview{grid-row:span 3;}.cong-leader-fields{grid-template-columns:1fr;}}
+
 /* ADMINISTRADORES */
 .admins-layout{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr);gap:1.25rem;align-items:start;}
 .admins-list{display:flex;flex-direction:column;gap:.75rem;}
@@ -755,27 +772,10 @@ a{color:inherit;text-decoration:none;}
 
       <!-- ABA 3: PERFIL -->
       <div class="modal-tab-panel" id="cong-tab-perfil" role="tabpanel">
-        <p class="form-label" style="margin-bottom:0;"><i class="fas fa-user-tie" style="color:var(--gold);margin-right:.35rem;"></i>Dirigente</p>
-        <div class="form-group"><label class="form-label">Nome do dirigente</label><input type="text" id="cong-dirigente" class="form-input" placeholder="Pr. João da Silva" /></div>
-        <div style="display:flex;gap:1rem;align-items:flex-start;">
-          <div class="hybrid-preview hybrid-preview-sq" id="prev-foto-dirigente"><i class="fas fa-user"></i></div>
-          <div style="flex:1;display:flex;flex-direction:column;gap:0.5rem;">
-            <div class="form-group">
-              <label class="form-label">URL da foto do dirigente</label>
-              <div class="url-row">
-                <input type="url" id="cong-foto-dirigente" class="form-input" placeholder="https://..." />
-                <button class="btn btn-ghost" id="btn-dirigente-url-ok"><i class="fas fa-eye"></i></button>
-              </div>
-            </div>
-            <div class="hybrid-or">ou upload</div>
-            <label class="upload-drop" id="drop-foto-dirigente" style="padding:0.75rem;">
-              <input type="file" id="file-foto-dirigente" accept="image/jpeg,image/webp,image/png" />
-              <i class="fas fa-cloud-upload-alt"></i><strong style="font-size:0.8rem;">Clique ou arraste</strong>
-            </label>
-            <div class="progress-bar-wrap" id="prog-wrap-dirigente"><div class="progress-bar-fill" id="prog-dirigente"></div></div>
-            <button class="btn btn-gold" id="btn-upload-dirigente" style="justify-content:center;" disabled><i class="fas fa-upload"></i> Fazer upload</button>
-          </div>
-        </div>
+        <p class="form-label" style="margin-bottom:0;"><i class="fas fa-user-tie" style="color:var(--gold);margin-right:.35rem;"></i>Liderança da congregação</p>
+        <p style="font-size:.8rem;color:var(--muted);line-height:1.5;">Cadastre cada pessoa com seu nome, rótulo/cargo e foto. O rótulo é editável e será exibido abaixo da foto no perfil público. Cada arquivo deve ter menos de 10 MiB.</p>
+        <div id="cong-dirigentes-editor" class="cong-leadership-list" aria-live="polite"></div>
+        <button type="button" class="btn btn-ghost" id="btn-add-cong-dirigente"><i class="fas fa-plus"></i> Adicionar dirigente ou responsável</button>
         <hr style="border:none;border-top:1px solid var(--border);margin:0.25rem 0;" />
         <div class="form-group">
           <label class="form-label"><i class="fas fa-book-open" style="color:var(--gold);margin-right:.35rem;"></i>História / Sobre a congregação</label>
@@ -1166,8 +1166,150 @@ function renderCongs(){
 // Estado temporário do modal
 let _galeriaUrls=[];
 let _fotoFile=null;
-let _dirigFile=null;
 let _hasStructuredSchedule=false;
+const congLeaderFiles=new WeakMap();
+
+function normalizeCongLeader(person={}){
+  if(typeof person==='string')return {nome:person.trim(),cargo:'Dirigente',fotoUrl:''};
+  return {
+    nome:String(person?.nome||person?.name||'').trim(),
+    cargo:String(person?.cargo||person?.funcao||person?.role||'').trim(),
+    fotoUrl:String(person?.fotoUrl||person?.foto||person?.fotoDirigente||'').trim()
+  };
+}
+
+function getCongLeadershipForEditor(cong){
+  const saved=Array.isArray(cong?.dirigentes)?cong.dirigentes.map(normalizeCongLeader).filter(person=>person.nome||person.cargo||person.fotoUrl):[];
+  if(saved.length){
+    if(!saved[0].nome)saved[0].nome=String(cong?.dirigente||'').trim();
+    if(!saved[0].fotoUrl)saved[0].fotoUrl=String(cong?.fotoDirigente||'').trim();
+    if(!saved[0].cargo)saved[0].cargo='Dirigente';
+    return saved.filter(person=>person.nome||person.cargo||person.fotoUrl);
+  }
+  const nome=String(cong?.dirigente||'').trim();
+  const fotoUrl=String(cong?.fotoDirigente||'').trim();
+  return nome||fotoUrl?[{nome,cargo:'Dirigente',fotoUrl}]:[];
+}
+
+function renderCongLeadershipEditor(people=[]){
+  const editor=document.getElementById('cong-dirigentes-editor');
+  if(!people.length){editor.innerHTML='<div class="cong-leader-empty">Nenhuma pessoa cadastrada. Use o botão abaixo para adicionar.</div>';return;}
+  editor.innerHTML=people.map((raw,index)=>{
+    const person=normalizeCongLeader(raw);
+    const nameId=`cong-leader-name-${index}`;
+    const roleId=`cong-leader-role-${index}`;
+    const photoId=`cong-leader-photo-${index}`;
+    return `<article class="cong-leader-card" data-leader-row data-leader-index="${index}">
+      <div class="cong-leader-photo-column">
+        <div class="cong-leader-photo-preview" data-leader-preview>${person.fotoUrl?`<img src="${escapeHtml(person.fotoUrl)}" alt="Foto de ${escapeHtml(person.nome||'dirigente ou responsável')}" loading="lazy" />`:'<i class="fas fa-user-tie" aria-hidden="true"></i>'}</div>
+        <label class="btn btn-ghost btn-small cong-leader-photo-button"><i class="fas fa-image" aria-hidden="true"></i> Escolher foto<input type="file" data-leader-file accept="image/jpeg,image/webp,image/png" aria-label="Escolher foto da pessoa ${index+1}" /></label>
+        <button type="button" class="btn btn-primary btn-small" data-upload-leader ${person.fotoUrl?'disabled':''}><i class="fas fa-upload" aria-hidden="true"></i> Enviar foto</button>
+        <div class="cong-leader-progress" data-leader-progress-wrap hidden><div class="cong-leader-progress-fill" data-leader-progress></div></div>
+      </div>
+      <div class="cong-leader-content">
+        <div class="cong-leader-heading"><strong>Pessoa ${index+1}</strong><button type="button" class="btn btn-danger btn-small" data-remove-leader="${index}" aria-label="Remover pessoa ${index+1}"><i class="fas fa-trash" aria-hidden="true"></i> Remover</button></div>
+        <div class="cong-leader-fields">
+          <div class="form-group"><label class="form-label" for="${nameId}">Nome</label><input type="text" id="${nameId}" class="form-input" data-leader-name maxlength="120" placeholder="Ex.: João da Silva" value="${escapeHtml(person.nome)}" /></div>
+          <div class="form-group"><label class="form-label" for="${roleId}">Rótulo / cargo</label><input type="text" id="${roleId}" class="form-input" data-leader-role maxlength="80" placeholder="Ex.: Pr. Presidente" value="${escapeHtml(person.cargo)}" /></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="${photoId}">URL da foto (opcional)</label><input type="url" id="${photoId}" class="form-input" data-leader-photo placeholder="https://..." value="${escapeHtml(person.fotoUrl)}" /></div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function readCongLeadershipEditor(){
+  return Array.from(document.querySelectorAll('#cong-dirigentes-editor [data-leader-row]')).map(row=>({
+    nome:row.querySelector('[data-leader-name]').value.trim(),
+    cargo:row.querySelector('[data-leader-role]').value.trim(),
+    fotoUrl:row.querySelector('[data-leader-photo]').value.trim()
+  }));
+}
+
+function hasPendingCongLeaderUploads(){
+  return Array.from(document.querySelectorAll('#cong-dirigentes-editor [data-leader-row]')).some(row=>row.dataset.uploading==='true'||congLeaderFiles.has(row));
+}
+
+function collectCongLeadershipEditor(){
+  if(hasPendingCongLeaderUploads()){toast('Conclua o envio das fotos selecionadas antes de salvar.','info');return null;}
+  const people=[];
+  for(const row of document.querySelectorAll('#cong-dirigentes-editor [data-leader-row]')){
+    const nome=row.querySelector('[data-leader-name]').value.trim();
+    const cargo=row.querySelector('[data-leader-role]').value.trim();
+    const photoInput=row.querySelector('[data-leader-photo]');
+    const fotoUrl=photoInput.value.trim();
+    if(fotoUrl){
+      photoInput.value=fotoUrl;
+      if(!photoInput.checkValidity()){toast('Informe uma URL válida para a foto.','error');photoInput.focus();return null;}
+      let protocol='';try{protocol=new URL(fotoUrl).protocol;}catch{}
+      if(!['http:','https:'].includes(protocol)){toast('A URL da foto deve começar com http:// ou https://.','error');photoInput.focus();return null;}
+    }
+    if(!nome){if(cargo||fotoUrl){toast('Informe o nome de cada pessoa cadastrada.','error');row.querySelector('[data-leader-name]').focus();return null;}continue;}
+    people.push({nome,cargo:cargo||'Dirigente',fotoUrl});
+  }
+  return people;
+}
+
+function setCongLeaderPreview(row,url){
+  const preview=row.querySelector('[data-leader-preview]');
+  preview.replaceChildren();
+  if(!url){const icon=document.createElement('i');icon.className='fas fa-user-tie';icon.setAttribute('aria-hidden','true');preview.append(icon);return;}
+  const img=document.createElement('img');img.src=url;img.alt=`Foto de ${row.querySelector('[data-leader-name]').value.trim()||'dirigente ou responsável'}`;img.loading='lazy';
+  img.addEventListener('error',()=>{preview.innerHTML='<i class="fas fa-image" aria-hidden="true"></i>';},{once:true});
+  preview.append(img);
+}
+
+async function uploadCongLeaderPhoto(row,button){
+  const file=congLeaderFiles.get(row);if(!file)return;
+  const id=document.getElementById('cong-id').value||'nova';
+  const progressWrap=row.querySelector('[data-leader-progress-wrap]');
+  const progress=row.querySelector('[data-leader-progress]');
+  const removeButton=row.querySelector('[data-remove-leader]');
+  const urlInput=row.querySelector('[data-leader-photo]');
+  row.dataset.uploading='true';button.disabled=true;removeButton.disabled=true;urlInput.disabled=true;progressWrap.hidden=false;progress.style.width='0%';
+  try{
+    const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+    const path=`congregacoes/${id}/dirigentes/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${extension}`;
+    const task=uploadBytesResumable(storageRef(storage,path),file);
+    await new Promise((resolve,reject)=>task.on('state_changed',snap=>{progress.style.width=Math.round((snap.bytesTransferred/snap.totalBytes)*100)+'%';},reject,resolve));
+    const url=await getDownloadURL(task.snapshot.ref);
+    urlInput.value=url;congLeaderFiles.delete(row);
+    const fileInput=row.querySelector('[data-leader-file]');if(fileInput)fileInput.value='';
+    if(row._leaderPreviewUrl){URL.revokeObjectURL(row._leaderPreviewUrl);row._leaderPreviewUrl='';}
+    setCongLeaderPreview(row,url);toast('Foto da liderança enviada!');progress.style.width='100%';
+    setTimeout(()=>{if(row.isConnected)progressWrap.hidden=true;},1200);
+  }catch(error){toast('Erro ao enviar foto: '+error.message,'error');progressWrap.hidden=true;}
+  finally{row.dataset.uploading='false';removeButton.disabled=false;urlInput.disabled=false;button.disabled=!congLeaderFiles.has(row);}
+}
+
+document.getElementById('btn-add-cong-dirigente').addEventListener('click',()=>{
+  if(hasPendingCongLeaderUploads()){toast('Envie as fotos selecionadas antes de alterar a lista.','info');return;}
+  const people=readCongLeadershipEditor();people.push({nome:'',cargo:'',fotoUrl:''});renderCongLeadershipEditor(people);
+});
+const congLeadershipEditor=document.getElementById('cong-dirigentes-editor');
+congLeadershipEditor.addEventListener('click',async event=>{
+  const remove=event.target.closest('[data-remove-leader]');
+  if(remove){if(hasPendingCongLeaderUploads()){toast('Envie as fotos selecionadas antes de alterar a lista.','info');return;}const people=readCongLeadershipEditor();people.splice(Number(remove.dataset.removeLeader),1);renderCongLeadershipEditor(people);return;}
+  const upload=event.target.closest('[data-upload-leader]');
+  if(upload)await uploadCongLeaderPhoto(upload.closest('[data-leader-row]'),upload);
+});
+congLeadershipEditor.addEventListener('change',event=>{
+  if(!event.target.matches('[data-leader-file]'))return;
+  const row=event.target.closest('[data-leader-row]');const file=event.target.files?.[0];if(!file)return;
+  if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>=10*1024*1024){
+    const message=file.size>=10*1024*1024?'A foto precisa ter menos de 10 MiB.':'Escolha uma imagem JPG, PNG ou WebP.';
+    toast(message,'error');congLeaderFiles.delete(row);if(row._leaderPreviewUrl){URL.revokeObjectURL(row._leaderPreviewUrl);row._leaderPreviewUrl='';}
+    event.target.value='';row.querySelector('[data-upload-leader]').disabled=true;setCongLeaderPreview(row,row.querySelector('[data-leader-photo]').value.trim());return;
+  }
+  congLeaderFiles.set(row,file);if(row._leaderPreviewUrl)URL.revokeObjectURL(row._leaderPreviewUrl);row._leaderPreviewUrl=URL.createObjectURL(file);setCongLeaderPreview(row,row._leaderPreviewUrl);row.querySelector('[data-upload-leader]').disabled=false;
+});
+congLeadershipEditor.addEventListener('input',event=>{
+  if(!event.target.matches('[data-leader-photo]'))return;
+  const row=event.target.closest('[data-leader-row]');if(row.dataset.uploading==='true')return;
+  congLeaderFiles.delete(row);const fileInput=row.querySelector('[data-leader-file]');if(fileInput)fileInput.value='';
+  if(row._leaderPreviewUrl){URL.revokeObjectURL(row._leaderPreviewUrl);row._leaderPreviewUrl='';}
+  row.querySelector('[data-upload-leader]').disabled=true;setCongLeaderPreview(row,event.target.value.trim());
+});
 
 function renderScheduleActivity(item={}){
   return `<div class="cong-activity-row">
@@ -1339,49 +1481,6 @@ document.getElementById('btn-upload-foto').addEventListener('click',async()=>{
   }catch(err){toast('Erro: '+err.message,'error');wrap.style.display='none';btn.disabled=false;}
 });
 
-// Foto dirigente
-document.getElementById('btn-dirigente-url-ok').addEventListener('click',()=>{
-  const url=document.getElementById('cong-foto-dirigente').value.trim();
-  if(url) document.getElementById('prev-foto-dirigente').innerHTML=`<img src="${url}" alt="dirigente" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>`;
-});
-const fileDirig=document.getElementById('file-foto-dirigente');
-fileDirig.addEventListener('change',e=>{
-  const file=e.target.files[0]; if(!file) return;
-  _dirigFile=file;
-  document.getElementById('prev-foto-dirigente').innerHTML=`<img src="${URL.createObjectURL(file)}" alt="dirigente" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>`;
-  document.getElementById('btn-upload-dirigente').disabled=false;
-});
-const dropDirig=document.getElementById('drop-foto-dirigente');
-dropDirig.addEventListener('dragover',e=>{e.preventDefault();dropDirig.classList.add('drag-over');});
-dropDirig.addEventListener('dragleave',()=>dropDirig.classList.remove('drag-over'));
-dropDirig.addEventListener('drop',e=>{
-  e.preventDefault();dropDirig.classList.remove('drag-over');
-  const file=e.dataTransfer.files[0];
-  if(!file||!file.type.startsWith('image/')) return;
-  _dirigFile=file;
-  document.getElementById('prev-foto-dirigente').innerHTML=`<img src="${URL.createObjectURL(file)}" alt="dirigente" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>`;
-  document.getElementById('btn-upload-dirigente').disabled=false;
-});
-document.getElementById('btn-upload-dirigente').addEventListener('click',async()=>{
-  if(!_dirigFile) return;
-  const id=document.getElementById('cong-id').value||'nova';
-  const btn=document.getElementById('btn-upload-dirigente');
-  const wrap=document.getElementById('prog-wrap-dirigente');
-  const fill=document.getElementById('prog-dirigente');
-  btn.disabled=true; wrap.style.display='block'; fill.style.width='0%';
-  try{
-    const path=`congregacoes/${id}/foto-dirigente.jpg`;
-    const sRef=storageRef(storage,path);
-    const task=uploadBytesResumable(sRef,_dirigFile);
-    await new Promise((res,rej)=>task.on('state_changed',snap=>{fill.style.width=Math.round((snap.bytesTransferred/snap.totalBytes)*100)+'%';},rej,res));
-    const url=await getDownloadURL(task.snapshot.ref);
-    document.getElementById('cong-foto-dirigente').value=url;
-    fill.style.width='100%'; toast('Foto do dirigente enviada!');
-    setTimeout(()=>{wrap.style.display='none';fill.style.width='0%';},1500);
-    btn.disabled=false; _dirigFile=null;
-  }catch(err){toast('Erro: '+err.message,'error');wrap.style.display='none';btn.disabled=false;}
-});
-
 // Abas do modal de congregação
 document.querySelectorAll('#cong-modal .modal-tab').forEach(tab=>{
   tab.addEventListener('click',()=>{
@@ -1427,15 +1526,10 @@ function openCongModal(cong=null){
   // Galeria
   _galeriaUrls=Array.isArray(cong?.galeria)?[...cong.galeria]:[];
   renderGaleriaAdmin();
-  // Aba 3
-  document.getElementById('cong-dirigente').value=cong?.dirigente||'';
+  // Aba 3: converte o cadastro antigo de uma pessoa para a lista editável.
+  const leaders=getCongLeadershipForEditor(cong);
+  renderCongLeadershipEditor(leaders.length?leaders:[{nome:'',cargo:'',fotoUrl:''}]);
   document.getElementById('cong-historia').value=cong?.historia||'';
-  const dirigUrl=cong?.fotoDirigente||'';
-  document.getElementById('cong-foto-dirigente').value=dirigUrl;
-  document.getElementById('prev-foto-dirigente').innerHTML=dirigUrl
-    ?`<img src="${dirigUrl}" alt="dirigente" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>`
-    :`<i class="fas fa-user"></i>`;
-  document.getElementById('btn-upload-dirigente').disabled=true; _dirigFile=null;
   // Abrir
   document.getElementById('cong-modal').classList.add('open');
   document.getElementById('cong-nome').focus();
@@ -1497,6 +1591,8 @@ document.getElementById('cong-modal-save').addEventListener('click',async()=>{
   if(!end){toast('O endereço é obrigatório.','error');return;}
   const weeklySchedule=collectWeeklySchedule();
   if(weeklySchedule===null)return;
+  const dirigentes=collectCongLeadershipEditor();
+  if(dirigentes===null)return;
   const id=document.getElementById('cong-id').value;
   const data={
     nome, endereco:end,
@@ -1505,8 +1601,9 @@ document.getElementById('cong-modal-save').addEventListener('click',async()=>{
     foto:document.getElementById('cong-foto').value.trim(),
     maps:document.getElementById('cong-maps').value.trim(),
     badge:document.getElementById('cong-badge').value.trim(),
-    dirigente:document.getElementById('cong-dirigente').value.trim(),
-    fotoDirigente:document.getElementById('cong-foto-dirigente').value.trim(),
+    dirigentes,
+    dirigente:dirigentes[0]?.nome||'',
+    fotoDirigente:dirigentes[0]?.fotoUrl||'',
     historia:document.getElementById('cong-historia').value.trim(),
     galeria:_galeriaUrls,
   };
