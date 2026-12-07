@@ -184,6 +184,9 @@ a{color:inherit;text-decoration:none;}
 .cong-leader-photo-button:focus-within{outline:2px solid var(--primary);outline-offset:2px;}
 .cong-leader-content{display:flex;flex-direction:column;gap:.75rem;min-width:0;}
 .cong-leader-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem;}
+.cong-leader-heading-actions{display:flex;align-items:center;gap:.35rem;}
+.cong-leader-move{width:2.15rem;min-width:2.15rem;padding:.4rem;justify-content:center;}
+.cong-leader-move:disabled{cursor:not-allowed;opacity:.35;}
 .cong-leader-fields{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
 .cong-leader-progress{height:5px;overflow:hidden;border-radius:999px;background:var(--surface3);}
 .cong-leader-progress-fill{height:100%;width:0;background:var(--primary);transition:width .15s ease;}
@@ -1207,7 +1210,11 @@ function renderCongLeadershipEditor(people=[]){
         <div class="cong-leader-progress" data-leader-progress-wrap hidden><div class="cong-leader-progress-fill" data-leader-progress></div></div>
       </div>
       <div class="cong-leader-content">
-        <div class="cong-leader-heading"><strong>Pessoa ${index+1}</strong><button type="button" class="btn btn-danger btn-small" data-remove-leader="${index}" aria-label="Remover pessoa ${index+1}"><i class="fas fa-trash" aria-hidden="true"></i> Remover</button></div>
+        <div class="cong-leader-heading"><strong>Pessoa ${index+1}</strong><div class="cong-leader-heading-actions">
+          <button type="button" class="btn btn-ghost btn-small cong-leader-move" data-move-leader="up" data-leader-index="${index}" ${index===0?'disabled':''} title="Mover uma posição para a frente" aria-label="Mover pessoa ${index+1} uma posição para cima, para aparecer antes das demais"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-ghost btn-small cong-leader-move" data-move-leader="down" data-leader-index="${index}" ${index===people.length-1?'disabled':''} title="Mover uma posição para trás" aria-label="Mover pessoa ${index+1} uma posição para baixo, para aparecer depois das demais"><i class="fas fa-arrow-down" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-danger btn-small" data-remove-leader="${index}" aria-label="Remover pessoa ${index+1}"><i class="fas fa-trash" aria-hidden="true"></i> Remover</button>
+        </div></div>
         <div class="cong-leader-fields">
           <div class="form-group"><label class="form-label" for="${nameId}">Nome</label><input type="text" id="${nameId}" class="form-input" data-leader-name maxlength="120" placeholder="Ex.: João da Silva" value="${escapeHtml(person.nome)}" /></div>
           <div class="form-group"><label class="form-label" for="${roleId}">Rótulo / cargo</label><input type="text" id="${roleId}" class="form-input" data-leader-role maxlength="80" placeholder="Ex.: Pr. Presidente" value="${escapeHtml(person.cargo)}" /></div>
@@ -1288,6 +1295,16 @@ document.getElementById('btn-add-cong-dirigente').addEventListener('click',()=>{
 });
 const congLeadershipEditor=document.getElementById('cong-dirigentes-editor');
 congLeadershipEditor.addEventListener('click',async event=>{
+  const move=event.target.closest('[data-move-leader]');
+  if(move){
+    if(hasPendingCongLeaderUploads()){toast('Envie as fotos selecionadas antes de alterar a lista.','info');return;}
+    const people=readCongLeadershipEditor();
+    const currentIndex=Number(move.dataset.leaderIndex);
+    const targetIndex=currentIndex+(move.dataset.moveLeader==='up'?-1:1);
+    if(currentIndex<0||targetIndex<0||targetIndex>=people.length)return;
+    [people[currentIndex],people[targetIndex]]=[people[targetIndex],people[currentIndex]];
+    renderCongLeadershipEditor(people);return;
+  }
   const remove=event.target.closest('[data-remove-leader]');
   if(remove){if(hasPendingCongLeaderUploads()){toast('Envie as fotos selecionadas antes de alterar a lista.','info');return;}const people=readCongLeadershipEditor();people.splice(Number(remove.dataset.removeLeader),1);renderCongLeadershipEditor(people);return;}
   const upload=event.target.closest('[data-upload-leader]');

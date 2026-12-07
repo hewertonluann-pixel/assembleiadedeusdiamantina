@@ -242,7 +242,7 @@ Cada documento representa uma unidade da Assembleia de Deus. O campo `nome` é m
 **Campo `maps`**: use o endereço completo para busca no Google Maps, ou o embed URL.
 **Campo `ordem`**: número inteiro para definir a ordem de exibição dos cards.
 **Campo `foto`**: URL de uma imagem da congregação. Se omitido, usa imagem automática.
-**Campo `dirigentes`**: lista opcional de pessoas com `nome`, rótulo/cargo editável em `cargo` e foto individual em `fotoUrl`. As fotos enviadas pelo painel ficam no Storage em `congregacoes/{id}/dirigentes/`. Os campos antigos `dirigente` e `fotoDirigente` continuam sendo gravados como aliases da primeira pessoa; documentos antigos sem `dirigentes` seguem sendo exibidos a partir desses campos.
+**Campo `dirigentes`**: lista opcional de pessoas com `nome`, rótulo/cargo editável em `cargo` e foto individual em `fotoUrl`. A ordem dos itens no array determina a ordem de exibição; no painel, as setas movem uma pessoa para a frente ou para trás na lista. As fotos enviadas pelo painel ficam no Storage em `congregacoes/{id}/dirigentes/`. Os campos antigos `dirigente` e `fotoDirigente` continuam sendo gravados como aliases da primeira pessoa; documentos antigos sem `dirigentes` seguem sendo exibidos a partir desses campos.
 
 ### `site/contribuicao`
 ```json
