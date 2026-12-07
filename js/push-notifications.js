@@ -4,7 +4,7 @@ import { app, db } from './firebase-client.js';
 
 // Chave pública gerada em Firebase Console > Configurações do projeto > Cloud Messaging.
 // Sem a chave, o controle fica oculto e nenhum token é solicitado.
-const VAPID_PUBLIC_KEY = '';
+const VAPID_PUBLIC_KEY = 'BCwlhpabf0k4snwXymOHOry8ZjVGdnrblayMVEJm7f734LO7qnRfrrLKVe10vgsLKN48cAzLcCB-klP96k34hDs';
 const ENABLED_KEY = 'ad-diamantina-push-enabled';
 const SUBSCRIPTION_ID_KEY = 'ad-diamantina-push-subscription-id';
 const button = document.getElementById('info-ticker-notifications');
