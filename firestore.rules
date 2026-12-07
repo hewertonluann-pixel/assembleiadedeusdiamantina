@@ -55,6 +55,26 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Os tokens push são gravados somente após adesão explícita no dispositivo.
+    // O site pode criar/atualizar o próprio token e removê-lo ao cancelar; não
+    // pode consultar assinaturas nem acessar os registros internos de entrega.
+    function validPushSubscription() {
+      return request.resource.data.keys().hasAll(['token', 'active', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['token', 'active', 'updatedAt'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 100
+        && request.resource.data.token.size() <= 4096
+        && request.resource.data.active == true
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /pushSubscriptions/{subscriptionId} {
+      allow read: if false;
+      allow create, update: if subscriptionId.matches('^[a-f0-9]{64}$')
+        && validPushSubscription();
+      allow delete: if subscriptionId.matches('^[a-f0-9]{64}$');
+    }
+
     // A lista de administradores nunca fica pública. Somente o administrador
     // principal pode criar, alterar, ativar, desativar ou remover registros.
     // Cada usuário autorizado pode ler apenas o registro do próprio e-mail.

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ad-diamantina-pwa-v51';
+const CACHE_VERSION = 'ad-diamantina-pwa-v52';
 const FIRESTORE_IMAGES_URL = 'https://firestore.googleapis.com/v1/projects/ad-diamantina/databases/(default)/documents/site/imagens';
 const DYNAMIC_ICON_ROUTES = {
   '/pwa-icon-192.png': { field: 'favicon192', dataField: 'faviconData192', fallbackField: 'favicon', fallback: '/icons/icon-192.png' },
@@ -30,12 +30,73 @@ const APP_SHELL = [
   '/js/corpo-obreiros.js',
   '/js/main.js',
   '/js/pwa.js',
+  '/js/push-notifications.js',
   '/js/radio-player.js',
   '/js/banner-carousel.js',
   '/js/noticia.js',
   '/js/floating-actions.js',
   '/components/corpo-obreiros.html'
 ];
+
+function safeNotificationUrl(value) {
+  const fallback = new URL('/index.html#info-ticker', self.location.origin).href;
+  try {
+    const target = new URL(String(value || fallback), self.location.origin);
+    return target.origin === self.location.origin ? target.href : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const targetUrl = safeNotificationUrl(event.notification.data?.url);
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (!client.url.startsWith(self.location.origin)) continue;
+      await client.focus();
+      if (client.url !== targetUrl && 'navigate' in client) await client.navigate(targetUrl);
+      return;
+    }
+    await self.clients.openWindow(targetUrl);
+  })());
+});
+
+try {
+  importScripts(
+    'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js'
+  );
+  if (!firebase.apps.length) {
+    firebase.initializeApp({
+      apiKey: 'AIzaSyBtMB9qs34H8qMjaA_XavJdrUSpOASYBos',
+      authDomain: 'ad-diamantina.firebaseapp.com',
+      projectId: 'ad-diamantina',
+      storageBucket: 'ad-diamantina.firebasestorage.app',
+      messagingSenderId: '430449368435',
+      appId: '1:430449368435:web:c2d94116f9761fd4c87906'
+    });
+  }
+  firebase.messaging().onBackgroundMessage(async payload => {
+    // O backend envia somente mensagens data-only; evite duplicar se surgir
+    // uma notificação FCM automática no futuro.
+    if (payload?.notification) return;
+    const data = payload?.data || {};
+    if (!data.title || !data.body) return;
+    await self.registration.showNotification(String(data.title), {
+      body: String(data.body),
+      icon: '/pwa-icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: String(data.tag || 'avisos-igreja'),
+      renotify: false,
+      data: { url: safeNotificationUrl(data.url) }
+    });
+  });
+} catch (error) {
+  // Um erro ao carregar FCM não deve interromper o cache/offline do site.
+  console.warn('Firebase Messaging não foi iniciado no service worker:', error);
+}
 
 function responseFromDataUrl(dataUrl) {
   const separator = dataUrl.indexOf(',');

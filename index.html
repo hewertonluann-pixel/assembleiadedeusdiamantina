@@ -61,11 +61,15 @@
       <button class="info-ticker__toggle" id="info-ticker-toggle" type="button" aria-label="Pausar movimento" aria-pressed="false" hidden>
         <i class="fas fa-pause" aria-hidden="true"></i>
       </button>
+      <button class="info-ticker__notifications" id="info-ticker-notifications" type="button" aria-label="Ativar notificações de avisos" aria-pressed="false" title="Receber avisos neste dispositivo" hidden>
+        <i class="fas fa-bell" aria-hidden="true"></i>
+      </button>
       <button class="info-ticker__close" id="info-ticker-close" type="button" aria-label="Ocultar tarja informativa" title="Ocultar avisos">
         <i class="fas fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
     <span class="sr-only" id="info-ticker-live" role="status" aria-live="polite" aria-atomic="true"></span>
+    <span class="sr-only" id="push-notification-status" role="status" aria-live="polite" aria-atomic="true"></span>
   </header>
 
   <!-- HERO -->
@@ -1442,6 +1446,8 @@
     // ── Disparar tudo em paralelo ─────────────────────────────────────────────
     Promise.all([loadHome(), loadAgenda(), loadMins(), loadRedes(), loadImagens(), loadContato(), loadContribuicao(), loadNewsCarousel(), loadVisitorCounter()]);
   </script>
+
+  <script type="module" src="js/push-notifications.js"></script>
 
 </body>
 </html>

@@ -39,3 +39,15 @@ O mesmo upload também gera automaticamente versões quadradas em `img/favicon-1
 A instalação depende de o site estar publicado em HTTPS, de o manifest estar acessível e de o navegador oferecer suporte a PWAs. O endereço publicado do projeto atende ao requisito de HTTPS: <https://assembleia-de-deus-diamantina.onrender.com/>.
 
 Para referências gerais sobre os padrões usados, consulte a documentação do [Web App Manifest](https://developer.mozilla.org/en-US/docs/Web/Manifest) e de [Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API).
+
+## Notificações push da tarja de avisos
+
+O botão de sino da tarja é opt-in: o visitante precisa ativá-lo em cada dispositivo e conceder a permissão do navegador. O controle aparece apenas em navegadores compatíveis e depois que uma chave pública VAPID válida for configurada em `js/push-notifications.js`. O cancelamento remove a assinatura deste dispositivo. A assinatura e o token ficam na coleção privada `pushSubscriptions`; as regras Firestore não permitem leitura pública desses registros.
+
+Para habilitar o recurso, configure Firebase Cloud Messaging para Web e gere/obtenha o par de chaves Web Push (VAPID). Coloque **somente a chave pública** em `VAPID_PUBLIC_KEY` no módulo; nunca publique a chave privada. A configuração do Firebase usada pelo SDK já está em `service-worker.js`. A URL `/firebase-messaging-sw.js` não é necessária: o app entrega o service worker registrado existente (`/service-worker.js`) ao FCM.
+
+O envio em segundo plano é feito por Cloud Functions em `functions/`. As Functions reavaliam as mesmas fontes da tarja (configuração da home, agenda e programação das congregações) quando esses documentos mudam, quando o visitante ativa a assinatura e diariamente às 00:05 no fuso `America/Sao_Paulo`. Se houver avisos elegíveis naquele momento, uma notificação data-only é enviada mesmo quando a página/PWA está fechada, desde que o navegador/OS permita push. A deduplicação registra cada item por assinatura, aviso e data local; o `tag` também substitui a notificação anterior daquele dia em vez de acumular várias.
+
+A implantação das Cloud Functions/agendamento exige o plano Firebase Blaze e um projeto Firebase autenticado/configurado. Isso pode gerar cobrança conforme uso e região; FCM não cobra por mensagem, mas os serviços de execução/agendamento podem ter custos. Este repositório contém o código, mas não habilita faturamento nem publica as Functions automaticamente. Configure a retenção TTL da coleção `pushDeliveries` para o campo `expiresAt` para limpeza adicional; há também uma limpeza agendada limitada no código.
+
+Push na Web requer HTTPS e suporte do navegador. O suporte varia por navegador e sistema operacional; no iPhone/iPad, notificações Web Push são restritas a versões compatíveis do iOS e normalmente exigem que o site tenha sido adicionado à Tela de Início. A permissão do navegador não deve ser solicitada automaticamente, apenas após ação explícita do visitante.
