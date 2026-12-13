@@ -26,7 +26,10 @@ html { scroll-padding-top: calc(var(--site-header-height, 76px) + 10px); }
   box-shadow: 0 2px 8px rgba(16, 38, 87, .08);
   position: relative;
   z-index: 1;
+  cursor: pointer;
 }
+.info-ticker:hover { background: #f6d96f; }
+.info-ticker button { cursor: pointer; }
 .info-ticker__label {
   display: inline-flex;
   flex: 0 0 auto;

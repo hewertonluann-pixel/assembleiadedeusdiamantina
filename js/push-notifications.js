@@ -144,7 +144,7 @@ async function initializePushNotifications() {
           badge: '/icons/icon-192.png',
           tag: String(data.tag || 'avisos-igreja'),
           renotify: false,
-          data: { url: String(data.url || '/index.html#info-ticker') }
+          data: { url: String(data.url || '/notificacoes.html') }
         });
       } catch (error) {
         console.warn('Não foi possível exibir a notificação em primeiro plano:', error);

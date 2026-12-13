@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ad-diamantina-pwa-v52';
+const CACHE_VERSION = 'ad-diamantina-pwa-v53';
 const FIRESTORE_IMAGES_URL = 'https://firestore.googleapis.com/v1/projects/ad-diamantina/databases/(default)/documents/site/imagens';
 const DYNAMIC_ICON_ROUTES = {
   '/pwa-icon-192.png': { field: 'favicon192', dataField: 'faviconData192', fallbackField: 'favicon', fallback: '/icons/icon-192.png' },
@@ -12,6 +12,7 @@ const APP_SHELL = [
   '/igreja.html',
   '/ministerio.html',
   '/noticia.html',
+  '/notificacoes.html',
   '/favicon.svg',
   '/manifest.webmanifest',
   '/pwa-icon-192.png',
@@ -25,6 +26,7 @@ const APP_SHELL = [
   '/css/radio-player.css',
   '/css/banner-carousel.css?v=1',
   '/css/noticia.css?v=1',
+  '/css/notificacoes.css',
   '/js/favicon.js',
   '/js/firebase-client.js',
   '/js/corpo-obreiros.js',
@@ -34,12 +36,14 @@ const APP_SHELL = [
   '/js/radio-player.js',
   '/js/banner-carousel.js',
   '/js/noticia.js',
+  '/js/notificacoes.js',
+  '/js/congregacao-programacao.js',
   '/js/floating-actions.js',
   '/components/corpo-obreiros.html'
 ];
 
 function safeNotificationUrl(value) {
-  const fallback = new URL('/index.html#info-ticker', self.location.origin).href;
+  const fallback = new URL('/notificacoes.html', self.location.origin).href;
   try {
     const target = new URL(String(value || fallback), self.location.origin);
     return target.origin === self.location.origin ? target.href : fallback;
@@ -207,7 +211,7 @@ self.addEventListener('fetch', event => {
   }
 
   if (request.mode === 'navigate') {
-    const publicPages = new Set(['/', '/index.html', '/congregacoes.html', '/congregacao.html', '/igreja.html', '/ministerio.html', '/noticia.html']);
+    const publicPages = new Set(['/', '/index.html', '/congregacoes.html', '/congregacao.html', '/igreja.html', '/ministerio.html', '/noticia.html', '/notificacoes.html']);
     if (!publicPages.has(url.pathname)) return;
 
     event.respondWith(

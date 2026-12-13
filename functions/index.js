@@ -123,7 +123,7 @@ async function sendPendingItems(subscriptionId, subscription, items, dateKey) {
     data: {
       title: 'Avisos da igreja',
       body,
-      url: '/index.html#info-ticker',
+      url: '/notificacoes.html',
       tag: notificationTag(dateKey)
     },
     webpush: {

@@ -53,7 +53,7 @@
         <span></span><span></span><span></span>
       </button>
     </div>
-    <div class="info-ticker" id="info-ticker" hidden role="region" aria-label="Agenda e programação semanal">
+    <div class="info-ticker" id="info-ticker" hidden role="region" tabindex="0" aria-label="Avisos da igreja. Ative para abrir todas as notificações.">
       <span class="info-ticker__label"><i class="fas fa-bullhorn" aria-hidden="true"></i><span>AVISOS</span></span>
       <div class="info-ticker__viewport" id="info-ticker-viewport">
         <div class="info-ticker__track" id="info-ticker-track" aria-hidden="true"></div>
@@ -880,6 +880,15 @@
     document.getElementById('info-ticker-close')?.addEventListener('click', () => {
       infoTickerDismissed = true;
       renderInfoTicker();
+    });
+    document.getElementById('info-ticker')?.addEventListener('click', event => {
+      if (event.target.closest('button, a')) return;
+      window.location.href = 'notificacoes.html';
+    });
+    document.getElementById('info-ticker')?.addEventListener('keydown', event => {
+      if (event.target.closest('button, a') || !['Enter', ' '].includes(event.key)) return;
+      event.preventDefault();
+      window.location.href = 'notificacoes.html';
     });
     window.addEventListener('resize', updateInfoTickerHeaderOffset, { passive: true });
     updateInfoTickerHeaderOffset();

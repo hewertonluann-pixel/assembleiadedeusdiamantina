@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102657" />
+  <title>Notificações e avisos | Assembleia de Deus</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/notificacoes.css" />
+  <script src="https://kit.fontawesome.com/4e9c3d7c2f.js" crossorigin="anonymous"></script>
+</head>
+<body class="notifications-page">
+  <header class="notifications-header">
+    <div class="container notifications-header__inner">
+      <a class="notifications-brand" href="index.html" aria-label="Voltar para a página inicial">
+        <img src="/pwa-icon-192.png" alt="" />
+        <span><strong>Assembleia de Deus</strong><small>Ministério de Diamantina</small></span>
+      </a>
+      <a class="notifications-back" href="index.html"><i class="fas fa-arrow-left" aria-hidden="true"></i><span>Início</span></a>
+    </div>
+  </header>
+
+  <main class="notifications-main">
+    <div class="container">
+      <div class="notifications-heading">
+        <span class="section-tag"><i class="fas fa-bullhorn" aria-hidden="true"></i> Avisos da igreja</span>
+        <h1>Notificações</h1>
+        <p>Confira os avisos, programações e eventos atualmente disponíveis na tarja do site.</p>
+      </div>
+      <div id="notifications-status" class="notifications-status" role="status" aria-live="polite">
+        <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Carregando avisos…
+      </div>
+      <div id="notifications-list" class="notifications-list" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer class="notifications-footer"><div class="container"><a href="index.html">Assembleia de Deus Ministério de Diamantina</a></div></footer>
+  <script type="module" src="js/notificacoes.js"></script>
+</body>
+</html>
