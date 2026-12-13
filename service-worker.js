@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ad-diamantina-pwa-v53';
+const CACHE_VERSION = 'ad-diamantina-pwa-v54';
 const FIRESTORE_IMAGES_URL = 'https://firestore.googleapis.com/v1/projects/ad-diamantina/databases/(default)/documents/site/imagens';
 const DYNAMIC_ICON_ROUTES = {
   '/pwa-icon-192.png': { field: 'favicon192', dataField: 'faviconData192', fallbackField: 'favicon', fallback: '/icons/icon-192.png' },
@@ -46,6 +46,7 @@ function safeNotificationUrl(value) {
   const fallback = new URL('/notificacoes.html', self.location.origin).href;
   try {
     const target = new URL(String(value || fallback), self.location.origin);
+    if (target.pathname === '/index.html' && target.hash === '#info-ticker') return fallback;
     return target.origin === self.location.origin ? target.href : fallback;
   } catch (_) {
     return fallback;
