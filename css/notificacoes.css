@@ -23,12 +23,22 @@
 .notifications-group__title i { color: #c99b18; }
 .notification-card { display: grid; grid-template-columns: 46px 1fr; gap: .9rem; padding: 1.1rem 1.2rem; border: 1px solid rgba(16,38,87,.09); border-radius: 1rem; background: #fff; box-shadow: 0 8px 24px rgba(24, 42, 78, .07); }
 .notifications-group--today .notification-card { border-color: rgba(201,155,24,.24); box-shadow: 0 6px 18px rgba(151,112,16,.08); }
+.notifications-group--upcoming .notifications-group__title { color: #1b5c4b; }
+.notifications-group--upcoming .notifications-group__title i { color: #2e8b70; }
+.notifications-group--past .notifications-group__title { color: #6d7481; }
+.notifications-group--past .notifications-group__title i { color: #8d96a3; }
 .notification-card--today { border-left: 4px solid #c99b18; }
+.notification-card--upcoming { border-left: 4px solid #2e8b70; }
+.notification-card--past { border-left: 4px solid #aeb5bf; opacity: .76; filter: saturate(.72); }
+.notification-card--past:hover { opacity: .92; }
 .notification-card__icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; color: #102657; background: #f5e5a6; }
 .notification-card__copy { min-width: 0; }
 .notification-card__meta-row { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: .28rem; }
 .notification-card__meta { display: block; margin-bottom: .28rem; color: #9a7514; font-size: .7rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .notification-card__today-badge { padding: .18rem .45rem; border-radius: 999px; color: #fff; background: #102657; font-size: .65rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.notification-card__state { padding: .18rem .45rem; border-radius: 999px; font-size: .65rem; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
+.notification-card__state--upcoming { color: #1b5c4b; background: #dff2e9; }
+.notification-card__state--past { color: #68717d; background: #e9edf1; }
 .notification-card__text { margin: 0; color: #263555; line-height: 1.55; }
 .notification-card__details { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; color: #758097; font-size: .82rem; }
 .notification-card__details span { display: inline-flex; align-items: center; gap: .3rem; }
