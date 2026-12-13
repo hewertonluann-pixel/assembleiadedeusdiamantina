@@ -46,7 +46,7 @@ function eventAddress(event, congregation) {
   return base || saved;
 }
 function card({ icon, kind, text, details = [], today = false }) {
-  const detailMarkup = details.filter(Boolean).map(detail => `<span>${detail}</span>`).join('');
+  const detailMarkup = details.filter(Boolean).map(detail => detail.includes('notification-card__congregation') ? detail : `<span>${detail}</span>`).join('');
   return `<article class="notification-card${today ? ' notification-card--today' : ''}"><div class="notification-card__icon"><i class="fas ${icon}" aria-hidden="true"></i></div><div class="notification-card__copy"><div class="notification-card__meta-row"><span class="notification-card__meta">${escapeHtml(kind)}</span>${today ? '<span class="notification-card__today-badge">Hoje</span>' : ''}</div><p class="notification-card__text">${escapeHtml(text)}</p>${detailMarkup ? `<div class="notification-card__details">${detailMarkup}</div>` : ''}</div></article>`;
 }
 function group(id, title, icon, cards, extraClass = '') {
@@ -100,7 +100,7 @@ async function loadNotifications() {
       return card({ icon: 'fa-calendar-day', kind: 'Evento de hoje', text: event.titulo || 'Evento da igreja', today: true, details: [
         `<i class="fas fa-calendar" aria-hidden="true"></i>${escapeHtml(dateText)}`,
         timeLabel(event.hora) ? `<i class="fas fa-clock" aria-hidden="true"></i>${escapeHtml(timeLabel(event.hora))}` : '',
-        `<i class="fas fa-church" aria-hidden="true"></i>${escapeHtml(name)}`,
+        `<span class="notification-card__congregation"><i class="fas fa-church" aria-hidden="true"></i><strong>Congregação: ${escapeHtml(name)}</strong></span>`,
         address ? `<i class="fas fa-location-dot" aria-hidden="true"></i>${escapeHtml(address)}` : ''
       ] });
     });
@@ -112,7 +112,7 @@ async function loadNotifications() {
       return card({ icon: 'fa-calendar-days', kind: end.getTime() < todayStart() ? 'Evento anterior' : 'Agenda', text: event.titulo || 'Evento da igreja', details: [
         `<i class="fas fa-calendar" aria-hidden="true"></i>${escapeHtml(dateText)}`,
         timeLabel(event.hora) ? `<i class="fas fa-clock" aria-hidden="true"></i>${escapeHtml(timeLabel(event.hora))}` : '',
-        `<i class="fas fa-church" aria-hidden="true"></i>${escapeHtml(name)}`,
+        `<span class="notification-card__congregation"><i class="fas fa-church" aria-hidden="true"></i><strong>Congregação: ${escapeHtml(name)}</strong></span>`,
         address ? `<i class="fas fa-location-dot" aria-hidden="true"></i>${escapeHtml(address)}` : ''
       ] });
     });
@@ -127,7 +127,7 @@ async function loadNotifications() {
       details: [
         `<i class="fas fa-calendar-day" aria-hidden="true"></i>${escapeHtml(getWeekdayLabel(item.diaSemana))}`,
         `<i class="fas fa-clock" aria-hidden="true"></i>${escapeHtml(item.hora)}`,
-        `<i class="fas fa-church" aria-hidden="true"></i>${escapeHtml(name)}`,
+        `<span class="notification-card__congregation"><i class="fas fa-church" aria-hidden="true"></i><strong>Congregação: ${escapeHtml(name)}</strong></span>`,
         address ? `<i class="fas fa-location-dot" aria-hidden="true"></i>${escapeHtml(address)}` : ''
       ]
     });

@@ -32,6 +32,9 @@
 .notification-card__text { margin: 0; color: #263555; line-height: 1.55; }
 .notification-card__details { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; color: #758097; font-size: .82rem; }
 .notification-card__details span { display: inline-flex; align-items: center; gap: .3rem; }
+.notification-card__congregation { flex-basis: 100%; display: inline-flex; align-items: center; gap: .42rem; margin-top: .15rem; padding: .42rem .58rem; border-radius: .55rem; color: #102657; background: #eef2fb; font-size: .86rem; }
+.notification-card__congregation i { color: #c99b18; }
+.notification-card__congregation strong { font-weight: 800; }
 .notifications-empty { padding: 2rem 1.25rem; border: 1px dashed rgba(16,38,87,.2); border-radius: 1rem; color: #667087; background: rgba(255,255,255,.62); text-align: center; }
 .notifications-empty i { display: block; margin-bottom: .7rem; color: #c99b18; font-size: 1.6rem; }
 .notifications-no-today { display: grid; gap: .3rem; padding: 1.15rem 1.25rem; border: 1px solid rgba(16,38,87,.1); border-radius: 1rem; color: #667087; background: #fff; }
