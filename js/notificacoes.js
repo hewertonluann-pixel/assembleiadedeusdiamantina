@@ -48,7 +48,8 @@ function eventAddress(event, congregation) {
 function card({ icon, kind, text, details = [], today = false, state = '' }) {
   const detailMarkup = details.filter(Boolean).map(detail => detail.includes('notification-card__congregation') ? detail : `<span>${detail}</span>`).join('');
   const stateLabel = state === 'upcoming' ? '<span class="notification-card__state notification-card__state--upcoming">Ainda vai acontecer</span>' : state === 'past' ? '<span class="notification-card__state notification-card__state--past">Já aconteceu</span>' : '';
-  return `<article class="notification-card${today ? ' notification-card--today' : ''}${state ? ` notification-card--${state}` : ''}"><div class="notification-card__icon"><i class="fas ${icon}" aria-hidden="true"></i></div><div class="notification-card__copy"><div class="notification-card__meta-row"><span class="notification-card__meta">${escapeHtml(kind)}</span>${today ? '<span class="notification-card__today-badge">Hoje</span>' : stateLabel}</div><p class="notification-card__text">${escapeHtml(text)}</p>${detailMarkup ? `<div class="notification-card__details">${detailMarkup}</div>` : ''}</div></article>`;
+  const metaMarkup = [kind ? `<span class="notification-card__meta">${escapeHtml(kind)}</span>` : '', today ? '<span class="notification-card__today-badge">Hoje</span>' : stateLabel].filter(Boolean).join('');
+  return `<article class="notification-card${today ? ' notification-card--today' : ''}${state ? ` notification-card--${state}` : ''}"><div class="notification-card__icon"><i class="fas ${icon}" aria-hidden="true"></i></div><div class="notification-card__copy">${metaMarkup ? `<div class="notification-card__meta-row">${metaMarkup}</div>` : ''}<p class="notification-card__text">${escapeHtml(text)}</p>${detailMarkup ? `<div class="notification-card__details">${detailMarkup}</div>` : ''}</div></article>`;
 }
 function group(id, title, icon, cards, extraClass = '') {
   if (!cards.length) return '';
@@ -97,12 +98,10 @@ async function loadNotifications() {
       const congregation = congregationFor(event, congregations);
       const name = eventCongregationLabel(event, congregation);
       const address = eventAddress(event, congregation);
-      const dateText = start.getTime() === end.getTime() ? dateLabel(event.dataInicio || event.data) : `${dateLabel(event.dataInicio || event.data)} – ${dateLabel(event.dataFim)}`;
-      return card({ icon: 'fa-calendar-day', kind: 'Evento de hoje', text: event.titulo || 'Evento da igreja', today: true, details: [
-        `<i class="fas fa-calendar" aria-hidden="true"></i>${escapeHtml(dateText)}`,
-        timeLabel(event.hora) ? `<i class="fas fa-clock" aria-hidden="true"></i>${escapeHtml(timeLabel(event.hora))}` : '',
+      return card({ icon: 'fa-calendar-day', kind: '', text: event.titulo || 'Evento da igreja', today: true, details: [
+        timeLabel(event.hora) ? `<i class="fas fa-clock" aria-hidden="true"></i><strong>Horário:</strong> ${escapeHtml(timeLabel(event.hora))}` : '',
         `<span class="notification-card__congregation"><i class="fas fa-church" aria-hidden="true"></i><strong>Congregação: ${escapeHtml(name)}</strong></span>`,
-        address ? `<i class="fas fa-location-dot" aria-hidden="true"></i>${escapeHtml(address)}` : ''
+        address ? `<i class="fas fa-location-dot" aria-hidden="true"></i><strong>Endereço:</strong> ${escapeHtml(address)}` : ''
       ] });
     });
     const otherAgendaCards = agendaItems.filter(({ start, end }) => !(start.getTime() <= todayStart() && end.getTime() >= todayStart())).map(({ event, start, end }) => {
@@ -111,11 +110,11 @@ async function loadNotifications() {
       const address = eventAddress(event, congregation);
       const dateText = start.getTime() === end.getTime() ? dateLabel(event.dataInicio || event.data) : `${dateLabel(event.dataInicio || event.data)} – ${dateLabel(event.dataFim)}`;
       const state = end.getTime() < todayStart() ? 'past' : 'upcoming';
-      return { state, markup: card({ icon: 'fa-calendar-days', kind: state === 'past' ? 'Evento realizado' : 'Próximo evento', text: event.titulo || 'Evento da igreja', state, details: [
-        `<i class="fas fa-calendar" aria-hidden="true"></i>${escapeHtml(dateText)}`,
-        timeLabel(event.hora) ? `<i class="fas fa-clock" aria-hidden="true"></i>${escapeHtml(timeLabel(event.hora))}` : '',
+      return { state, markup: card({ icon: 'fa-calendar-days', kind: '', text: event.titulo || 'Evento da igreja', state, details: [
+        `<i class="fas fa-calendar" aria-hidden="true"></i><strong>Data:</strong> ${escapeHtml(dateText)}`,
+        timeLabel(event.hora) ? `<i class="fas fa-clock" aria-hidden="true"></i><strong>Horário:</strong> ${escapeHtml(timeLabel(event.hora))}` : '',
         `<span class="notification-card__congregation"><i class="fas fa-church" aria-hidden="true"></i><strong>Congregação: ${escapeHtml(name)}</strong></span>`,
-        address ? `<i class="fas fa-location-dot" aria-hidden="true"></i>${escapeHtml(address)}` : ''
+        address ? `<i class="fas fa-location-dot" aria-hidden="true"></i><strong>Endereço:</strong> ${escapeHtml(address)}` : ''
       ] }) };
     });
     const upcomingAgendaCards = otherAgendaCards.filter(item => item.state === 'upcoming').map(item => item.markup);
@@ -127,12 +126,12 @@ async function loadNotifications() {
       return getWeeklySchedule(congregation).items.map(item => ({ item, name, address }));
     });
     const makeScheduleCard = ({ item, name, address }, today = false) => card({
-      icon: today ? 'fa-calendar-day' : 'fa-clock', kind: today ? 'Culto hoje' : 'Culto e reunião', text: item.nome, today,
+      icon: today ? 'fa-calendar-day' : 'fa-clock', kind: '', text: item.nome, today,
       details: [
-        `<i class="fas fa-calendar-day" aria-hidden="true"></i>${escapeHtml(getWeekdayLabel(item.diaSemana))}`,
-        `<i class="fas fa-clock" aria-hidden="true"></i>${escapeHtml(item.hora)}`,
+        today ? '' : `<i class="fas fa-calendar-day" aria-hidden="true"></i><strong>Dia:</strong> ${escapeHtml(getWeekdayLabel(item.diaSemana))}`,
+        `<i class="fas fa-clock" aria-hidden="true"></i><strong>Horário:</strong> ${escapeHtml(item.hora)}`,
         `<span class="notification-card__congregation"><i class="fas fa-church" aria-hidden="true"></i><strong>Congregação: ${escapeHtml(name)}</strong></span>`,
-        address ? `<i class="fas fa-location-dot" aria-hidden="true"></i>${escapeHtml(address)}` : ''
+        address ? `<i class="fas fa-location-dot" aria-hidden="true"></i><strong>Endereço:</strong> ${escapeHtml(address)}` : ''
       ]
     });
     const todayScheduleCards = scheduleItems.filter(({ item }) => item.diaSemana === todayKey()).map(item => makeScheduleCard(item, true));
